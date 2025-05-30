@@ -44,7 +44,9 @@ global
 
 Application
 {
-	background-color:#FFFFFF;
+	/*background-color:#FFFFFF;*/
+	background-repeat:repeat;
+	background-image: Embed(source='assets/brushedMetal.jpg');
 }
 
 .errorTip 

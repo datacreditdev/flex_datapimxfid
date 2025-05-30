@@ -19,7 +19,12 @@
 		<link>
 			<name>bin-debug</name>
 			<type>2</type>
-			<location>C:/inetpub/wwwroot/admin_pimx</location>
+			<location>C:/inetpub/wwwroot/admin_pimxfid</location>
+		</link>
+		<link>
+			<name>bin-release1</name>
+			<type>2</type>
+			<location>C:/Deploy/FlexDataPIMXFID</location>
 		</link>
 		<link>
 			<name>bin-release</name>

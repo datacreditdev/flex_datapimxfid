@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Configuration>
-	<wsdl>http://localhost/administracion/seguridad_datapimx/Process_Service/Process_Service.asmx?wsdl</wsdl>
-	<wsdlAdmin>http://localhost/administracion/seguridad_datapimx/Admin_Sistema/Service.asmx?wsdl</wsdlAdmin>
+	<wsdl>http://datacredit.webredirect.org/administracion/seguridad_datapimxfid/Process_Service/Process_Service.asmx?wsdl</wsdl>
+	<wsdlAdmin>http://datacredit.webredirect.org/administracion/seguridad_datapimxfid/Admin_Sistema/Service.asmx?wsdl</wsdlAdmin>
 	
 	<wsdlCat>http://localhost/ws_catalogos_datapimx/service.asmx?wsdl</wsdlCat>
 	<wsdlPdf>http://localhost/RptGenerado_datapimx/default.aspx?</wsdlPdf>
