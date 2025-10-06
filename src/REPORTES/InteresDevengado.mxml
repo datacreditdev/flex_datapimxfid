@@ -24,8 +24,7 @@
 						<mx:DataGridColumn headerText="INTERES NO DEVENGADO PAGADO" dataField="INT_NO_DEV_PAG_ANT" width="220" labelFunction="formatearMontoGrid"/>
 						<mx:DataGridColumn headerText="INTERES NO DEVENGADO_SIN_IVA" dataField="INT_NO_DEV_SIN_IVA" width="220" labelFunction="formatearMontoGrid"/>
 						<mx:DataGridColumn headerText="IVA INTERES NO DEVENGADO" dataField="IVA_INT_NO_DEV" width="180" labelFunction="formatearMontoGrid"/>
-						<mx:DataGridColumn headerText="ASESOR" dataField="COD_ASESOR" width="80"/>
-						<mx:DataGridColumn headerText="NOMBRE ASESOR" dataField="NOM_ASESOR" width="180"/>
+						<mx:DataGridColumn headerText="ASESOR" dataField="NOM_ASESOR" width="180"/>
 					</mx:columns>
 				</mx:DataGrid>
 			</mx:AddChild>
@@ -53,7 +52,6 @@
 			
 			private var _xmlRep:XML =  new XML();
 			
-			public var wsRep:WebService;
 			public var fecIni:String;
 			public var fecFin:String;
 			public var titulo:String;
@@ -76,9 +74,10 @@
 		
 			public function generar():void{
 				if(valida()){
+					var wsRep:WebService = new WebService;
 					var tipo:String = tipoReg.selectedValue.toString();
 					
-					initConexion();
+					du.initWsRep(wsRep);
 					du.sCursor();
 							
 					du.ejecutaWsMethod(wsRep,function(evt:ResultEvent):void {											
@@ -147,12 +146,6 @@
 				limpiar();
 			}		
 			
-			public function initConexion():void{				
-				wsRep = new WebService();			
-				wsRep.wsdl = Application.application.wsStr.wsdlRep.toString();
-				wsRep.loadWSDL();
-			}	
-		
 			private function limpiar():void{
 				var fec:Date;
 				currentState = null;
@@ -214,18 +207,16 @@
 		<mx:DataGrid id="dgReporte" x="18.45" y="218" width="763.05" visible="true" height="165" horizontalScrollPolicy="auto">
 			<mx:columns>
 				<mx:DataGridColumn headerText="CODIGO" dataField="CODIGO" width="70"/>
-				<mx:DataGridColumn headerText="NOMBRE" dataField="NOMBRE" width="150"/>
+				<mx:DataGridColumn headerText="NOMBRE" dataField="NOMBRE" width="200"/>
 				<mx:DataGridColumn headerText="CICLO" dataField="CICLO" width="60"/>
-				<mx:DataGridColumn headerText="ASESOR" dataField="COD_ASESOR" width="80"/>
-				<mx:DataGridColumn headerText="NOMBRE ASESOR" dataField="ASESOR" width="180"/>
-				<mx:DataGridColumn headerText="INICIO" dataField="FINICIO" width="80"/>
-				<mx:DataGridColumn headerText="CANT ENTREGADA" dataField="CANTIDAD_ENTREGADA" width="120" labelFunction="formatearMontoGrid"/>
-				<mx:DataGridColumn headerText="TOTAL" dataField="TOTAL_A_PAGAR" width="80" labelFunction="formatearMontoGrid"/>
+				<mx:DataGridColumn headerText="ASESOR" dataField="ASESOR" width="200"/>
+				<mx:DataGridColumn headerText="INICIO" dataField="FINICIO" width="70"/>
+				<mx:DataGridColumn headerText="CANT ENTREGADA" dataField="CANTIDAD_ENTREGADA" width="130" labelFunction="formatearMontoGrid"/>
 				<mx:DataGridColumn headerText="DEVENGO DEL PERIODO" dataField="DEV_DEL_MES" width="150" labelFunction="formatearMontoGrid"/>
 				<mx:DataGridColumn headerText="DEVENGO PERIODO SIN IVA" dataField="DEV_MES_SIN_IVA" width="170" labelFunction="formatearMontoGrid"/>
-				<mx:DataGridColumn headerText="IVA INTERES" dataField="IVA_INT_MES" width="90" labelFunction="formatearMontoGrid"/>
+				<mx:DataGridColumn headerText="IVA INTERES" dataField="IVA_INT_MES" width="110" labelFunction="formatearMontoGrid"/>
 				<mx:DataGridColumn headerText="PORCENTAJE IVA" dataField="IVA" width="110"/>
-				<mx:DataGridColumn headerText="DIAS DEVENGADOS" dataField="DIAS_DEV" width="110"/>
+				<mx:DataGridColumn headerText="DIAS DEVENGADOS" dataField="DIAS_DEV" width="130"/>
 			</mx:columns>
 		</mx:DataGrid>
 		<mx:Button id="btnExportar" x="678.5" y="182" label="Exportar Excel" click="exportar()" enabled="false"/>

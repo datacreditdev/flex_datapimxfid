@@ -14,34 +14,32 @@
 	
 	<mx:Script>
 		<![CDATA[
-			import mx.messaging.channels.StreamingAMFChannel;
-			import Data.ExcelExportXls;
-			import mx.collections.ArrayCollection;
 			import Data.Globales;
+			import Data.ExcelExportXls;
 			import Data.Utils;
-			import mx.core.Application;
-			import mx.containers.TitleWindow;	
-			import mx.validators.Validator;		
-			import mx.managers.PopUpManager;
+			import mx.collections.ArrayCollection;
+			import mx.containers.TitleWindow;
 			import mx.controls.Alert;
+			import mx.core.Application;
 			import mx.effects.easing.Elastic;
-			import mx.rpc.soap.WebService;
-			import mx.rpc.events.ResultEvent;
+			import mx.managers.PopUpManager;
 			import mx.rpc.events.FaultEvent;
+			import mx.rpc.events.ResultEvent;
+			import mx.rpc.soap.WebService;
 			import mx.utils.ObjectUtil;
+			import mx.validators.Validator;		
 			
 			[Bindable]
-			private var _xmlReg:XML =  new XML();
+			private var _xmlReg:XML = new XML();
 			[Bindable]
 			private var _xmlCoord:XMLList = new XMLList;
 			[Bindable]
-			private var _xmlAsesor:XML =  new XML();
+			private var _xmlAsesor:XML = new XML();
 			
 			public var regObj:ArrayCollection = new ArrayCollection();
 			public var coordObj:ArrayCollection = new ArrayCollection();
 			public var asesorObj:ArrayCollection = new ArrayCollection();
 			
-			public var wsMS:WebService;
 			public var rep:String;
 			private var titulo:String; 
 			private var du:Utils;
@@ -123,7 +121,7 @@
 				for(var i:int = 0; i < cont; i++){
 					oItem = new Object();
 					oItem.codigo = _xmlAsesor.Table[i].CODIGO;
-					oItem.nombre = _xmlAsesor.Table[i].NOMBREC;
+					oItem.nombre = _xmlAsesor.Table[i].NOMBRE;
 					asesorObj.addItem(oItem);
 				}
 			}			
@@ -170,6 +168,9 @@
 			}
 						
 			public function init(rep:String, titulo:String, estado:String):void{
+				global = new Globales();
+				du = new Utils();
+				
 				this.rep = rep;
 				this.titulo = titulo;
 				lblTitulo.text = titulo.toUpperCase();
@@ -178,16 +179,8 @@
 			}		
 						
 			public function initApp():void{
-				global = new Globales();
-				du = new Utils();
 			}		
 			
-			public function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlServ.toString();
-				wsMS.loadWSDL();
-			}	
-		
 			public function limpiar():void{
 				var fec:Date;
 				cboRegion.enabled = true;
@@ -280,9 +273,9 @@
 		<mx:ComboBox id="cboRegion" x="10" y="27.5" labelField="nombre" change="cargaSucursal()" width="170"/>
 		<mx:ComboBox id="cboSucursal" x="10" y="80" labelField="nombre" change="cargaAsesor()" width="170"/>
 		<mx:ComboBox id="cboAsesor" x="10" y="129.5" labelField="nombre" width="242.05"/>
-		<mx:Label x="10" y="112" text="Asesor" width="61.75" height="20"/>
-		<mx:Label x="10" y="10" text="Región" width="61.75" height="20"/>
-		<mx:Label x="10" y="59.5" text="Sucursal" width="81" height="23"/>
+		<mx:Label x="10" y="112" text="Asesor" height="20"/>
+		<mx:Label x="10" y="10" text="Región" height="20"/>
+		<mx:Label x="10" y="59.5" text="Oficina" height="23"/>
 	</mx:Canvas>
 	<mx:Label x="18" y="227" text="Tipo de Cartera" id="lblTipoCart"/>
 	<mx:Canvas x="18" y="246" width="264" height="61" styleName="canvasMod" id="cnvTipoCart">
