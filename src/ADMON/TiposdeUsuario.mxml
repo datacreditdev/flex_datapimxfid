@@ -1,22 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="100%" height="100%" creationPolicy="all" creationComplete="init()">
-	<mx:DataGrid x="10" y="39" width="500" height="200" id="dgPerfil" dataProvider="{dpPerfiles.Table}" 
-		itemClick="{cargarAsignados()}" sortableColumns="false" itemDoubleClick="{Agregar(2)}" doubleClickEnabled="true">
-		<mx:columns>
-			<mx:DataGridColumn headerText="PERFIL" dataField="CODIGO" width="100"/>
-			<mx:DataGridColumn headerText="NOMBRE" dataField="NOMBRE" width="300"/>			
-		</mx:columns>
-	</mx:DataGrid>
-	<mx:Label x="10" y="10" text="PERFILES DE USUARIO" fontSize="12" fontWeight="bold" fontStyle="italic" width="228"/>
-	<mx:LinkButton x="518" y="49" icon="@Embed(source='assets/add.png')" width="50" toolTip="Agregar Perfil" click="{Agregar(1)}" id="btnAlta" visible="true"/>
-	<mx:LinkButton x="518" y="84" icon="@Embed(source='assets/edit.png')" width="50" toolTip="Editar Perfil" click="{Agregar(2)}" id="btnCambio" visible="true" show="Activar_Edicion()"/>
-	<mx:LinkButton x="518" y="196" icon="@Embed(source='assets/delete-icon.png')" width="50" height="30" toolTip="Borrar Perfil" id="btnBaja" click="ConfirmarBorrar()" visible="true"/>
-	<mx:Label x="10" y="259" text="PRIVILEGIOS DE PERFIL" fontSize="12" fontWeight="bold" fontStyle="italic"/>
-	<mx:HRule x="10" y="274" width="509" height="13"/>
-	
-	<mx:Tree id="trAsignados" showRoot="false" paddingTop="5" labelField="@label" height="347" 
-    width="300" mouseEnabled="false" verticalScrollPolicy="auto" x="10" y="295"/>
-    
+<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="100%" height="100%" 
+	creationPolicy="all" creationComplete="init()">
 	<mx:Script>
 		<![CDATA[
 		import Data.Globales;
@@ -231,6 +215,25 @@
 		}
 		]]>
 	</mx:Script>
-	<mx:LinkButton x="322" y="295" icon="@Embed(source='assets/icon_user_profile.gif')" height="31" click="EditPrivilegios()" id="btnEditarPrivilegio" toolTip="Editar privilegios" />
-	<mx:LinkButton x="322" y="499" icon="@Embed(source='assets/delete-icon.png')" toolTip="Quitar privilegios" click="{Confirmar_Quitar()}" id="btnQuitarPrivilegios" label="Quitar privilegios" visible="false"/>
+	<mx:Canvas width="580" height="660" styleName="canvasComp" backgroundColor="#ffffff" backgroundAlpha="1.0">	
+		<mx:DataGrid x="10" y="39" width="500" height="200" id="dgPerfil" dataProvider="{dpPerfiles.Table}" 
+			itemClick="{cargarAsignados()}" sortableColumns="false" itemDoubleClick="{Agregar(2)}" doubleClickEnabled="true">
+			<mx:columns>
+				<mx:DataGridColumn headerText="PERFIL" dataField="CODIGO" width="100"/>
+				<mx:DataGridColumn headerText="NOMBRE" dataField="NOMBRE" width="300"/>			
+			</mx:columns>
+		</mx:DataGrid>
+		<mx:Label x="10" y="10" text="PERFILES DE USUARIO" fontSize="12" fontWeight="bold" fontStyle="italic" width="228"/>
+		<mx:LinkButton x="518" y="49" icon="@Embed(source='assets/add.png')" width="50" toolTip="Agregar Perfil" click="{Agregar(1)}" id="btnAlta" visible="true"/>
+		<mx:LinkButton x="518" y="84" icon="@Embed(source='assets/edit.png')" width="50" toolTip="Editar Perfil" click="{Agregar(2)}" id="btnCambio" visible="true" show="Activar_Edicion()"/>
+		<mx:LinkButton x="518" y="196" icon="@Embed(source='assets/delete-icon.png')" width="50" height="30" toolTip="Borrar Perfil" id="btnBaja" click="ConfirmarBorrar()" visible="true"/>
+		<mx:Label x="10" y="259" text="PRIVILEGIOS DE PERFIL" fontSize="12" fontWeight="bold" fontStyle="italic"/>
+		<mx:HRule x="10" y="274" width="509" height="13"/>
+		
+		<mx:Tree id="trAsignados" showRoot="false" paddingTop="5" labelField="@label" height="347" 
+	    width="300" mouseEnabled="false" verticalScrollPolicy="auto" x="10" y="295"/>
+		
+		<mx:LinkButton x="322" y="295" icon="@Embed(source='assets/icon_user_profile.gif')" height="31" click="EditPrivilegios()" id="btnEditarPrivilegio" toolTip="Editar privilegios" />
+		<mx:LinkButton x="322" y="499" icon="@Embed(source='assets/delete-icon.png')" toolTip="Quitar privilegios" click="{Confirmar_Quitar()}" id="btnQuitarPrivilegios" label="Quitar privilegios" visible="false"/>
+	</mx:Canvas>
 </mx:Canvas>

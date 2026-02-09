@@ -256,8 +256,8 @@
 			var j:int;
 			
 			info = new DatosPer();
-			global = new Globales();
 			du = new Utils();
+			global = new Globales();
 			
 			formateaPuesto();
 			
@@ -278,6 +278,9 @@
 				du.ejecutaWsMethod(ws,function(evt:ResultEvent):void {											
 					_xmlCoord = new XML(evt.result.toString());
 					
+					du.rCursor();
+					du.closeWs(ws);
+					
 					if (_xmlCoord.elements().length() > 0){
 						formateaCoord();
 						cboCoord.dataProvider = coordObj;
@@ -292,6 +295,9 @@
 					
 						var p_usuario:Array = new Array();
 						p_usuario[0] = UsrInfo[0].CODIGO;
+						
+						du.initWs(ws);
+						du.sCursor();
 
 						du.ejecutaWsMethod(ws,function(evt:ResultEvent):void {											
 							_xmlPerfilUsu = new XML(evt.result.toString());

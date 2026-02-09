@@ -11,5 +11,5 @@
 	<wsdlExpXls>http://datacredit.webredirect.org/ExpExcelJson/ExcelLib.aspx</wsdlExpXls>
 	<wsdlCC>http://localhost/ws_consCirc_datapimx/service.asmx?wsdl</wsdlCC>
 	
-	<urlDocs>http://localhost/DOCS_PIMX/</urlDocs>
+	<urlDocs>http://localhost/DOCS_PIMXFID/</urlDocs>
 </Configuration>

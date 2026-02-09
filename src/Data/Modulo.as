@@ -71,7 +71,6 @@ package Data
 		public var frm_83:CifrasControlOperaciones;
 		public var frm_84:DevoluciondePrestamo;
 		public var frm_86:ReportedeClientes;
-		public var frm_87:EstadodeCuentaGrupal;
 		public var frm_88:Fondos;
 		public var frm_89:AsignaciondeFondeo;
 		public var frm_90:ControldePagos;
@@ -89,7 +88,6 @@ package Data
 		public var frm_110:EvaluaciondeCredito;
 		public var frm_111:EntregadeCredito;
 		public var frm_112:ImpresiondeChequesIndividuales;
-		public var frm_114:EstadodeCuentaIndividual;
 		public var frm_115:CorreccionesIndividuales;
 		public var frm_116:CuentasBancarias;
 		public var frm_117:OperacionesRelevantes;
@@ -137,6 +135,7 @@ package Data
 		public var frm_155:CargaArchivoCreditos;
 		public var frm_156:AjustesdeDevengodeInteres;
 		public var frm_157:ModificaciondeTasadeInteres;
+		public var frm_158:EstadodeCuentaAcreditado;
 		
 		public function Modulo()
 		{

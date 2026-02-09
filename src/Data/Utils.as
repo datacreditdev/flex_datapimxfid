@@ -127,23 +127,6 @@ package Data
 			var arr:Array = texto.split("\n\n");
 			var maxLong:int = 0;
 			
-			/*for (var i:int = 0; i < arr.length; i++){
-				ind = 0;
-				mensaje = "";
-				
-				while(ind < arr[i].toString().length){					
-					cadena = "";	
-					cadena += arr[i].toString().substr(ind, 50)
-					
-					if(cadena.length > maxLong)
-			        	maxLong = cadena.length;
-			        	
-			        mensaje += cadena;
-			        
-			        ind += 50;
-				}
-			}*/
-			
 			for (var i:int = 0; i < arr.length; i++){
 				if(arr[i].toString().length > maxLong)
 		        	maxLong = arr[i].toString().length;

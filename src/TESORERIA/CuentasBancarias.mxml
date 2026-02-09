@@ -507,7 +507,7 @@
 			}
 		]]>
 	</mx:Script>
-	<mx:Canvas width="765" height="630" styleName="canvasComp">	
+	<mx:Canvas width="765" height="630" styleName="canvasComp" backgroundColor="#ffffff" backgroundAlpha="1.0">	
 		<mx:Canvas id="cnvDetalle" x="18.5" y="84" width="726.5" height="125" cornerRadius="10" borderStyle="solid" borderColor="#7B8B93" visible="true">
 			<Data:RowColorDataGrid id="dgIB" x="10" y="10" width="700.5" height="100" sortableColumns="true" 
 			 	resizableColumns="true" verticalScrollPolicy="on" itemClick="seleccionarIB()" 
