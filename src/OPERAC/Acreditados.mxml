@@ -68,7 +68,6 @@
 				btnBuscar.enabled = band;
 				if(alta == true)
 					btnAgregar.enabled = band;
-				//btnDatosAcred.enabled = band;
 			}
 			
 			public function activarContModAcred(band:Boolean):void{
@@ -79,7 +78,7 @@
 			}
 			
 			public function actualizarAcred(event:Event):void{
-				//buscarListaAcred(1);
+				buscarAcred();
 			}
 			
 			public function agregarAcred(event:MouseEvent):void{
@@ -91,7 +90,6 @@
 				}
 				if (comMttoAgrega.rdbExistente.selected == true){
 					PopUpManager.removePopUp(comMttoAgrega);
-					//mostrarBusqAcred();	
 				}
 			}
 			
@@ -143,11 +141,10 @@
 			}
 			
 			public function initApp():void{
+				du = new Utils();
 				global = new Globales();
 				permiso = new Permisos();
-				wsMS = new WebService();
 				titulo = "Mantenimiento de Acreditado";
-				du = new Utils();
 				alta = false;
 				borrado = false;
 				consulta = false;

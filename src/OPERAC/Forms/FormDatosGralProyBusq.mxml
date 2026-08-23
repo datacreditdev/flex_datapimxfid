@@ -42,11 +42,10 @@
 			
 			public var datos:DatosProy = new DatosProy();
 			
-			public var wsMS:WebService;   					 //variable utilizada para las llamadas asincronas de WS	
-			public var du:Utils;
 			public var sector:String;
 			public var giro:String;
 			public var actEco:String;
+			private var du:Utils;
 			private var global:Globales;
 			
 			public function enviarDatosProy(formData:DatosProy):void{
@@ -111,12 +110,6 @@
 				wsCat.getInfoAcred.send(4, params);
 			}
 			
-			public function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlServ.toString();
-				wsMS.loadWSDL();
-			}
-			
 			public function selecActEco(event:Event):void{
 				var wsCat:WebService = new WebService();
 				var params:Array = new Array();
@@ -148,7 +141,7 @@
 			}
 			
 			public function verifActEco(event:Event):void{
-				if(comActEcoGrid.codigo == ""){	
+				if(comActEcoGrid.obtenerCodigo() == ""){	
 					giro = "";
 					sector = "";
 					lblGiro.text = "";

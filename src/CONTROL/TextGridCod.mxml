@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="172" height="40" backgroundAlpha="1.0" 
+	verticalScrollPolicy="off" horizontalScrollPolicy="off">
+	
+	<mx:DataGrid id="dgInfo" x="0" y="0" width="170" visible="false" showHeaders="false" 
+		itemClick="selecRegistro()" keyDown="presDGRegistro(event)">
+		<mx:columns>
+			<mx:DataGridColumn dataField="codigo"/>
+		</mx:columns>	
+	</mx:DataGrid>
+	
+	<mx:Metadata>
+		[Event(name="seleccionar", type="seleccionar")]
+		[Event(name="verificar", type="verificar")]
+		[Event(name="ingresar", type="ingresar")]
+	</mx:Metadata>
+	
+	<mx:Script>
+		<![CDATA[
+		import Data.Globales;
+		import Data.Utils;
+		import mx.collections.ArrayCollection;
+		import mx.collections.Sort;
+		import mx.collections.SortField;
+		import mx.core.Application;
+		import mx.effects.*;
+		import mx.events.EffectEvent;
+		import mx.managers.PopUpManager;	
+		import mx.rpc.events.ResultEvent;
+		import mx.validators.Validator;
+		
+		private var _xmlInfo:XML = new XML();
+		
+		private var infoObj:ArrayCollection = new ArrayCollection();
+
+		private var codigo:String;
+		private var nombre:String;
+		private var indice:int;
+		private var editado:int;
+		private var texto:String;
+		private var du:Utils;
+		private var global:Globales;
+		
+		public function activar(editable:Boolean):void{
+			txtDato.editable = editable;
+		}
+		
+		public function asignarAncho(ancho:Number):void{
+			txtDato.width = ancho;
+		}
+			
+		public function asignarFoco():void{
+			txtDato.setFocus();
+		}	
+			
+		private function asignaIndice():void{
+			txtDato.setFocus();
+		}
+		
+		public function asignarInfo(codigo:String, nombre:String):void{
+			this.codigo = codigo;
+			this.nombre = nombre;
+			txtDato.text = codigo;
+			txtDato.selectionEndIndex = txtDato.text.length;
+		}
+		
+		public function asignarLongitud(long:int):void{
+			txtDato.maxChars = long;
+		}
+		
+		private function buscaInfo():void{	
+			if(txtDato.text != ''){	
+				dgInfo.selectedIndex = -1;
+				texto = txtDato.text;					
+				infoObj.filterFunction = filtraRegistro;
+				infoObj.refresh();
+				if(infoObj.length > 0){
+					dgInfo.validateNow();
+					dgInfo.scrollToIndex(0);
+					dgInfo.selectedIndex = 0;
+					dgInfo.visible = true;
+					dgInfo.x = txtDato.x;
+					dgInfo.y = txtDato.y + txtDato.height;
+				}	
+				else
+					dgInfo.visible = false;
+				
+				if(txtDato.text != codigo){
+					editado = 1;
+					limpiarVariables();
+				}
+			}
+			else{
+				infoObj.filterFunction = null;
+				infoObj.refresh();
+				dgInfo.visible = false;
+			}
+		}
+	
+		private function filtraCaptura(item:Object):Boolean{
+			var isMatch:Boolean = false
+			if(texto.search(item.codigo) != -1)
+				isMatch = true 
+			return isMatch; 
+		}
+	
+		private function filtraRegistro(item:Object):Boolean{
+			var isMatch:Boolean = false
+			if(item.codigo.search(texto) != -1)
+				isMatch = true 
+			return isMatch; 
+		}
+		
+		private function formateaInfo():void{
+			var cont:int = _xmlInfo.elements().length();
+			var oItem:Object;
+			var item:Array = new Array();
+			
+			infoObj.filterFunction = null;
+			infoObj.refresh();
+			infoObj.removeAll();
+			infoObj.refresh();
+			
+			for(var i:int = 0; i < cont; i++){
+				oItem = new Object();
+				oItem.codigo = _xmlInfo.Table[i].CODIGO;
+				oItem.nombre = _xmlInfo.Table[i].NOMBRE;
+				item.push(oItem);
+			}
+			infoObj = new ArrayCollection(item);
+			
+			var sort:Sort = new Sort();
+		    sort.fields = [new SortField("codigo")];
+		    
+		    infoObj.sort = sort;
+		    infoObj.refresh();
+		}	
+		
+		private function ingresar():void{
+			dispatchEvent(new Event("ingresar"));
+		}
+		
+		public function init(_xmlInfo:XML, alto:Number, ancho:Number = 0):void{
+			this.height = alto;
+			this._xmlInfo = _xmlInfo;
+			indice = -1;
+			dgInfo.height = alto - 25;
+			dgInfo.dataProvider = null;
+			if(ancho > 0){
+				dgInfo.width = ancho;
+				txtDato.width = ancho;	
+			}
+			formateaInfo();
+			dgInfo.dataProvider = infoObj;
+			txtDato.addEventListener(KeyboardEvent.KEY_DOWN, presRegistro);
+			editado = 0;
+			limpiar();
+		}
+		
+		public function limpiar():void{
+			activar(true);
+			txtDato.text = "";	
+			limpiarVariables();
+		}
+		
+		private function limpiarVariables():void{
+			codigo = "";
+			nombre = "";
+		}
+		
+		public function obtenerCodigo():String{
+			return codigo;
+		}
+		
+		public function obtenerNombre():String{
+			return nombre;
+		}
+		
+		public function obtenerLongitud():int{
+			return txtDato.length;
+		}
+			
+		private function presRegistro(event:KeyboardEvent):void{
+			if(event.keyCode == Keyboard.DOWN){
+				editado = 2;
+				dgInfo.setFocus();
+			}				
+		}
+		
+		private function presDGRegistro(event:KeyboardEvent):void{
+			if(event.keyCode == Keyboard.ENTER){
+				selecRegistro();
+				txtDato.setFocus();
+			}					
+		}
+		
+		private function selecRegistro():void{
+			if(dgInfo.selectedIndex >= 0){
+				var indice:int = dgInfo.selectedIndex;
+				
+				if(codigo != infoObj[indice].codigo){			
+					txtDato.text = infoObj[indice].codigo;
+					codigo = infoObj[indice].codigo;
+					nombre = infoObj[indice].nombre;
+					dispatchEvent(new Event("seleccionar"));
+				}
+				else{			
+					txtDato.text = infoObj[indice].codigo;
+				}
+				txtDato.selectionEndIndex = txtDato.text.length;
+				dgInfo.visible = false;
+			}
+			asignaIndice();
+		}
+		
+		private function verificaInfo(event:FocusEvent):void{
+			if (event.relatedObject is DataGrid) {
+        		return;
+    		}
+			if(codigo == "" && editado == 1){
+				txtDato.text = "";
+				dgInfo.visible = false;
+				editado = 0;
+			}
+			dispatchEvent(new Event("verificar"));
+		}
+			
+		]]>
+	</mx:Script>
+	<mx:TextInput id="txtDato" width="170" x="1" y="1" change="buscaInfo()" enter="selecRegistro()" 
+	focusIn="ingresar()" focusOut="verificaInfo(event)" restrict="0-9" keyDown="presRegistro(event)"/>
+</mx:Canvas>

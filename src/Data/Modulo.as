@@ -88,7 +88,7 @@ package Data
 		public var frm_110:EvaluaciondeCredito;
 		public var frm_111:EntregadeCredito;
 		public var frm_112:ImpresiondeChequesIndividuales;
-		public var frm_115:CorreccionesIndividuales;
+		public var frm_115:Correcciones;
 		public var frm_116:CuentasBancarias;
 		public var frm_117:OperacionesRelevantes;
 		public var frm_118:Garantias;

@@ -71,10 +71,10 @@
 						calculaTotal();
 					}
 				});
-				params[0] = tipo;
-				params[1] = codigo;
-				params[2] = ciclo;
-				params[3] = tipoCred;
+				//params[0] = tipo;
+				params[0] = codigo;
+				params[1] = ciclo;
+				params[2] = tipoCred;
 				//Obtiene el listado de registros de la tabla de Amortización
  				wsCat.getListado.send(45, params);
 			}

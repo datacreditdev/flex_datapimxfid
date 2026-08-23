@@ -12,6 +12,7 @@
 	<mx:Metadata>
 		[Event(name="seleccionar", type="seleccionar")]
 		[Event(name="verificar", type="verificar")]
+		[Event(name="ingresar", type="ingresar")]
 	</mx:Metadata>
 	
 	<mx:Script>
@@ -19,32 +20,55 @@
 		import Data.Globales;
 		import Data.Utils;
 		import mx.collections.ArrayCollection;
-		import mx.controls.Alert;
+		import mx.collections.Sort;
+		import mx.collections.SortField;
 		import mx.core.Application;
 		import mx.effects.*;
 		import mx.events.EffectEvent;
 		import mx.managers.PopUpManager;	
 		import mx.rpc.events.ResultEvent;
-		import mx.rpc.soap.WebService;
 		import mx.validators.Validator;	
 		
-		private var _xmlInfo:XML =  new XML();
+		private var _xmlInfo:XML = new XML();
 		
-		public var infoObj:ArrayCollection = new ArrayCollection();
+		private var infoObj:ArrayCollection = new ArrayCollection();
 
-		public var global:Globales;
-		public var wsMS:WebService;	
-		public var codigo:String;
-		public var indice:int;
-		public var texto:String;
-		public var du:Utils;
+		private var codigo:String;
+		private var nombre:String;
+		private var indice:int;
+		private var editado:int;
+		private var texto:String;
+		private var du:Utils;
+		private var global:Globales;
+		
+		public function activar(editable:Boolean):void{
+			txtDato.editable = editable;
+		}
+		
+		public function asignarAncho(ancho:Number):void{
+			txtDato.width = ancho;
+		}
 			
-		public function asignaIndice():void{
-			this.parent.setChildIndex(this, indice);
+		public function asignarFoco():void{
+			txtDato.setFocus();
+		}	
+			
+		private function asignaIndice():void{
 			txtDato.setFocus();
 		}
 		
-		public function buscaInfo():void{
+		public function asignarInfo(codigo:String, nombre:String):void{
+			this.codigo = codigo;
+			this.nombre = nombre;
+			txtDato.text = nombre;
+			txtDato.selectionEndIndex = txtDato.text.length;
+		}
+		
+		public function asignarLongitud(long:int):void{
+			txtDato.maxChars = long;
+		}
+		
+		private function buscaInfo():void{
 			if(txtDato.text != ''){	
 				dgInfo.selectedIndex = -1;
 				texto = txtDato.text;					
@@ -57,12 +81,14 @@
 					dgInfo.visible = true;
 					dgInfo.x = txtDato.x;
 					dgInfo.y = txtDato.y + txtDato.height;
-					if(indice == -1)
-						indice = this.parent.getChildIndex(this);
-					this.parent.setChildIndex(this, this.parent.numChildren - 1);	
 				}	
 				else
-					dgInfo.visible = false;								
+					dgInfo.visible = false;
+				
+				if(txtDato.text != nombre){
+					editado = 1;
+					limpiarVariables();
+				}
 			}
 			else{
 				infoObj.filterFunction = null;
@@ -78,15 +104,14 @@
 			return isMatch; 
 		}
 	
-		public function filtraRegistro(item:Object):Boolean{
+		private function filtraRegistro(item:Object):Boolean{
 			var isMatch:Boolean = false
 			if(item.nombre.toLowerCase().search(texto.toLowerCase()) != -1)
 				isMatch = true 
 			return isMatch; 
 		}
 		
-		public function formateaInfo():void{
-			var i:int;
+		private function formateaInfo():void{
 			var cont:int = _xmlInfo.elements().length();
 			var oItem:Object;
 			var item:Array = new Array();
@@ -96,14 +121,24 @@
 			infoObj.removeAll();
 			infoObj.refresh();
 			
-			for (i = 0; i < cont; i++){
+			for(var i:int = 0; i < cont; i++){
 				oItem = new Object();
-				oItem.nombre = _xmlInfo.Table[i].NOMBRE;
 				oItem.codigo = _xmlInfo.Table[i].CODIGO;
+				oItem.nombre = _xmlInfo.Table[i].NOMBRE;
 				item.push(oItem);
 			}
 			infoObj = new ArrayCollection(item);
+			
+			var sort:Sort = new Sort();
+		    sort.fields = [new SortField("nombre")];
+		    
+		    infoObj.sort = sort;
+		    infoObj.refresh();
 		}	
+		
+		private function ingresar():void{
+			dispatchEvent(new Event("ingresar"));
+		}
 		
 		public function init(_xmlInfo:XML, alto:Number, ancho:Number = 0):void{
 			this.height = alto;
@@ -118,15 +153,32 @@
 			formateaInfo();
 			dgInfo.dataProvider = infoObj;
 			txtDato.addEventListener(KeyboardEvent.KEY_DOWN, presRegistro);
+			editado = 0;
+			limpiar();
 		}
 		
 		public function limpiar():void{
+			activar(true);
 			txtDato.text = "";
+			limpiarVariables();
+		}
+		
+		private function limpiarVariables():void{
 			codigo = "";
+			nombre = "";
+		}
+		
+		public function obtenerCodigo():String{
+			return codigo;
+		}
+		
+		public function obtenerNombre():String{
+			return nombre;
 		}
 			
 		private function presRegistro(event:KeyboardEvent):void{
 			if(event.keyCode == Keyboard.DOWN){
+				editado = 2;
 				dgInfo.setFocus();
 			}				
 		}
@@ -138,41 +190,40 @@
 			}					
 		}
 		
-		public function selecRegistro():void{
+		private function selecRegistro():void{
 			if(dgInfo.selectedIndex >= 0){
 				var indice:int = dgInfo.selectedIndex;
 				
 				if (codigo != infoObj[indice].codigo){			
 					txtDato.text = infoObj[indice].nombre;
 					codigo = infoObj[indice].codigo;
+					nombre = infoObj[indice].nombre;
 					dispatchEvent(new Event("seleccionar"));
 				}
-				else{
+				else{			
 					txtDato.text = infoObj[indice].nombre;
 				}
+				txtDato.selectionEndIndex = txtDato.text.length;
 				dgInfo.visible = false;
 			}
 			asignaIndice();
 		}
 		
-		public function verificaInfo():void{
-			if (dgInfo.selectedIndex < 0 || txtDato.text == ""){
+		private function verificaInfo(event:FocusEvent):void{
+			if (event.relatedObject is DataGrid) {
+        		return;
+    		}
+			if(nombre == "" && editado == 1){
+				txtDato.text = "";
 				dgInfo.visible = false;
-				texto = txtDato.text;
-				infoObj.filterFunction = filtraCaptura;
-				infoObj.refresh();
-				if (infoObj.length == 0){
-					txtDato.text = "";
-					codigo = "";
-					dispatchEvent(new Event("verificar"));
-				}
-				infoObj.filterFunction = null;
-				infoObj.refresh();
+				editado = 0;
+				limpiarVariables();
 			}
+			dispatchEvent(new Event("verificar"));
 		}
 			
 		]]>
 	</mx:Script>
-		<mx:TextInput id="txtDato" width="170" x="1" y="1" change="buscaInfo()" enter="selecRegistro()"  focusOut="verificaInfo()" 
-			restrict="A-Z;a-z;Ñ;ñ;0-9; " keyDown="presRegistro(event)"/>
+	<mx:TextInput id="txtDato" width="170" x="1" y="1" change="buscaInfo()" enter="selecRegistro()" 
+	focusIn="ingresar()" focusOut="verificaInfo(event)" restrict="A-Z;a-z;Ñ;ñ;0-9; " keyDown="presRegistro(event)"/>
 </mx:Canvas>

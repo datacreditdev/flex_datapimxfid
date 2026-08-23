@@ -234,11 +234,11 @@ package Data
          	return yyyy + SEPARATOR + mm + SEPARATOR + dd;
      	}
      	
-     	public function formatearDecimal(numero:String):String{
+     	public function formatearDecimal(numero:String, precision:int = 2):String{
 			var formato:NumberFormatter = new NumberFormatter();
 			formato.decimalSeparatorFrom = ".";
 			formato.decimalSeparatorTo = ".";
-			formato.precision = "2";
+			formato.precision = precision;
 			formato.useThousandsSeparator = true;
 			formato.useNegativeSign = true;
 			return formato.format(Number(numero));
@@ -293,6 +293,15 @@ package Data
 			//myPattern = /,/g;
 			//numero = numero.replace(myPattern,'');
 			return numero;			
+		}
+		
+		public function formatearTasa(event:Event, precision:int):void{
+			if(validarDecimal(event, precision)){
+				var tasa:String = TextInput(event.currentTarget).text;
+				TextInput(event.currentTarget).text = formatearDecimal(formatearNumerico(tasa), 6);
+			}
+			else
+				TextInput(event.currentTarget).text = "";	
 		}
     	
 		public function insertarCaracter(cadena:String, caracter:String, cant:int, dir:int):String{
@@ -403,6 +412,25 @@ package Data
 				periodo = 1;
 			return new Date(aDate.getFullYear(),aDate.getMonth(),(aDate.getDate() + periodo)); 
 		}			 	
+		
+		private function validarDecimal(event:Event, precision:int):Boolean{
+			var numVal:NumberValidator = new NumberValidator;
+			var vResult:ValidationResultEvent;
+			
+			numVal.property = "text";
+			numVal.precision = precision;
+			numVal.allowNegative = true;
+			numVal.decimalSeparator = ".";
+			numVal.thousandsSeparator = ",";
+			numVal.domain = "real";
+			numVal.required = false;
+			numVal.source = TextInput(event.currentTarget);
+			vResult = numVal.validate();
+			
+			if (vResult.type != ValidationResultEvent.VALID)
+				return false;
+            return true;
+		}
 		
 		public function validarFecha(inicial:Date, fin:Date, titulo:String):Date{
 			if(inicial > fin){

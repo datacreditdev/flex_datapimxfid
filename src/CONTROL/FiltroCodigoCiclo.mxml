@@ -1,21 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="280" height="180" backgroundAlpha="1.0" 
-	backgroundColor="#FFFFFF" creationPolicy="all" creationComplete="initApp()" 
-	verticalScrollPolicy="off" horizontalScrollPolicy="off" xmlns:Data="Data.*">
+<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="500" height="180" backgroundAlpha="1.0" 
+	backgroundColor="#FFFFFF" verticalScrollPolicy="off" horizontalScrollPolicy="off" 
+	xmlns:Data="Data.*" xmlns:CONTROL="CONTROL.*">
 	<mx:states>
 		<mx:State name="fecha">
 			<mx:SetProperty name="height" value="220"/>
-			<mx:SetProperty target="{canvas1}" name="height" value="70.5"/>
+			<mx:SetProperty target="{cnvControl}" name="height" value="70.5"/>
 			<mx:AddChild position="lastChild">
 				<mx:Canvas x="17.95" y="131" width="247.5" height="37" styleName="canvasMod" id="canvas0">
 					<mx:DateField id="dtfFecha" x="103.25" y="6" width="111"/>
-					<mx:Label x="31.25" y="7" text="Fecha límite:" id="label1"/>
+					<mx:Label id="lblFecha" x="31.25" y="7" text="Fecha límite:"/>
 				</mx:Canvas>
 			</mx:AddChild>
-			<mx:SetProperty target="{btnGenerar}" name="x" value="65"/>
-			<mx:SetProperty target="{btnGenerar}" name="y" value="181"/>
-			<mx:SetProperty target="{btnLimpiar}" name="x" value="144"/>
-			<mx:SetProperty target="{btnLimpiar}" name="y" value="181"/>
 		</mx:State>
 	</mx:states>
 	
@@ -28,24 +24,32 @@
 			import Data.Globales;
 			import Data.Utils;
 			import mx.collections.ArrayCollection;
-			import mx.containers.TitleWindow;
-			import mx.controls.Alert;
 			import mx.core.Application;
-			import mx.effects.easing.Elastic;
+			import mx.containers.TitleWindow;		
 			import mx.managers.PopUpManager;
-			import mx.rpc.events.FaultEvent;
-			import mx.rpc.events.ResultEvent;
+			import mx.controls.Alert;
+			import mx.effects.easing.Elastic;
 			import mx.rpc.soap.WebService;
+			import mx.rpc.events.ResultEvent;
+			import mx.rpc.events.FaultEvent;
 			import mx.utils.ObjectUtil;
 			
 			[Bindable]
 			public var dpAcred:XMLList = new XMLList();
-			private var _xmlAcred:XML =  new XML();
+			private var _xmlAcred:XML = new XML();
 			
 			public var rep:String;
 			public var titulo:String;
 			private var du:Utils;
 			private var global:Globales;
+			
+			private function asignarCodigo(event:Event):void{
+				txtCodigo.asignarInfo(txtNomAcred.obtenerCodigo(), txtNomAcred.obtenerNombre());
+			}
+			
+			private function asignarNombre(event:Event):void{
+				txtNomAcred.asignarInfo(txtCodigo.obtenerCodigo(), txtCodigo.obtenerNombre());
+			}
 			
 			public function ejecuta():void{
 				btnGenerar.setFocus();
@@ -65,84 +69,111 @@
 			
 			//funcion que invoca la generacion de reportes en formato PDF
 			public function generar():void{
-				var wsCat:WebService = new WebService;
-				var params:Array = new Array;
-				
 				if(valida()){
-					du.initWsCat(wsCat);
-					du.sCursor();
-					
-					du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
-						_xmlAcred = new XML(evt.result.toString());
-						
-						du.rCursor();
-						du.closeWs(wsCat);
-						
-						if(_xmlAcred.elements().length() > 0){
-							dpAcred = _xmlAcred.Table.(ID.toString().substr(0, txtCodigo.length).toLowerCase() == txtCodigo.text.toLowerCase());
-							if(dpAcred.elements().length() > 0){
-								var id:String = "&id=" + rep;
-								var codigo:String = "&codigo=" + txtCodigo.text;
-								var ciclo:String = "&ciclo=" + txtCiclo.text;
-								var usuario:String = "&usuario=" + global.obtenerUsuario();
-								var nomUsuario:String = "&nomUsuario=" + Application.application.NOM_U_ID;
-								var consulta:String = global.urlPdf + id + codigo + ciclo + usuario + nomUsuario;
-								Application.application.muestraPdf(consulta);
-							}
-							else
-								du.mostrarMensaje("No es posible generar el documento del acreditado.\n\nVerifique los datos capturados.",titulo,4,null,null,global.iAlert);
-						}	
-					});
-					params[0] = global.obtenerUsuario();
-					wsCat.getListado.send(14, params);
+					if(_xmlAcred.elements().length() > 0){
+						dpAcred = _xmlAcred.Table.(CODIGO.toString().substr(0, txtCodigo.obtenerLongitud()).toLowerCase() == txtCodigo.obtenerCodigo().toLowerCase());
+						if(dpAcred.elements().length() > 0){
+							var id:String = "&id=" + rep;
+							var codigo:String = "&codigo=" + txtCodigo.obtenerCodigo();
+							var ciclo:String = "&ciclo=" + txtCiclo.text;
+							var usuario:String = "&usuario=" + global.obtenerUsuario();
+							var nomUsuario:String = "&nomUsuario=" + Application.application.NOM_U_ID;
+							var consulta:String = global.urlPdf + id + codigo + ciclo + usuario + nomUsuario;
+							Application.application.muestraPdf(consulta);
+						}
+						else
+							du.mostrarMensaje("No es posible generar el documento del acreditado.\n\nVerifique los datos capturados.",titulo,4,null,null,global.iAlert);
+					}	
 				}
 			}			
 						
-			public function init(rep:String, titulo:String, estatus:String=null):void{
+			public function init(rep:String, titulo:String, estatus:String = null):void{
+				var wsCat:WebService = new WebService;
+				var params:Array = new Array;
+				
+				du = new Utils();
+				global = new Globales();
+				
 				this.rep = rep;
 				this.titulo = titulo;
 				currentState = estatus;
 				lblTitulo.text = titulo.toUpperCase();
+				txtCodigo.asignarAncho(70);
+				txtCodigo.asignarLongitud(6);
+				txtNomAcred.asignarAncho(250);
 				limpiar();
+				
+				du.initWsCat(wsCat);
+				du.sCursor();
+				
+				du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
+					_xmlAcred = new XML(evt.result.toString());
+					
+					du.rCursor();
+					du.closeWs(wsCat);
+					
+					if(_xmlAcred.elements().length() > 0){
+						txtCodigo.init(_xmlAcred, 125, 70);
+						txtCodigo.addEventListener("seleccionar",asignarNombre);
+						txtCodigo.addEventListener("ingresar",ordenarTabs);
+						txtCodigo.addEventListener("verificar",asignarNombre);
+						txtNomAcred.init(_xmlAcred, 125, 250);
+						txtNomAcred.addEventListener("seleccionar",asignarCodigo);
+						txtNomAcred.addEventListener("ingresar",ordenarTabs);
+						txtNomAcred.addEventListener("verificar",asignarCodigo);
+					}
+					else
+						du.mostrarMensaje("Error al cargar datos.",titulo,4,null,null,global.iAlert);	
+				});
+				params[0] = global.obtenerUsuario();
+				wsCat.getListado.send(14, params);
 			}			
-						
-			public function initApp():void{
-				global = new Globales();
-				du = new Utils();
-			}		
 			
 			public function limpiar():void{
 				var fec:Date;
-				txtCodigo.text = "";
+				txtCodigo.limpiar();
+				txtNomAcred.limpiar();
 				txtCiclo.text = "";
-				txtCodigo.setFocus();
+				cnvControl.setChildIndex(txtCiclo, 0);
+				txtCodigo.asignarFoco();
 				fec = global.obtenerFechaSistema();
 				if(currentState == "fecha")
 					dtfFecha.selectedDate = global.seleccionarDiaHabil(new Date(fec.fullYear,fec.month,fec.date)); 
 				dispatchEvent(new Event("limpiar"));
+				setChildIndex(btnGenerar, 0);
+				setChildIndex(btnLimpiar, 1);
+			}
+			
+			private function ordenarTabs(event:Event):void{
+				txtCodigo.tabIndex = 0;
+				txtNomAcred.tabIndex = 1;
+				txtCiclo.tabIndex = 2;
 			}
 				
 			public function valida():Boolean{
-				if(txtCodigo.text == ""){
+				if(txtCodigo.obtenerCodigo() == ""){
 					du.mostrarMensaje("Capture el código de acreditado.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				if(txtCiclo.text == ""){
-					du.mostrarMensaje("Capture el ciclo del préstamo.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("Capture el ciclo del crédito.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				return true;
 			}
 		]]>
 	</mx:Script>
-	<mx:Label id="lblTitulo" x="16.5" y="10" width="260" fontSize="12" fontWeight="bold" fontStyle="italic"/>
-	<mx:Canvas id="canvas1" x="17.95" y="53.5" width="247.54999" height="74.5" styleName="canvasMod">
-		<mx:Label id="lblCiclo" x="142.5" y="10" text="Ciclo"/>
-		<mx:Label id="lblAcred" x="29.5" y="10" text="Código"/>
-		<mx:TextInput id="txtCodigo" x="29.5" y="28.5" maxChars="6" restrict="0-9" enter="ejecuta()"/>
-		<mx:TextInput id="txtCiclo" x="142.5" y="28.5" width="45" maxChars="2" restrict="0-9" enter="ejecuta()"/>
+	<mx:Label id="lblTitulo" x="16.5" y="10" width="466.45" fontSize="12" fontWeight="bold" fontStyle="italic"/>
+	<mx:Canvas id="cnvControl" x="17.95" y="53.5" width="465" height="74.5" styleName="canvasMod" verticalScrollPolicy="off" 
+		clipContent="false">
+		<mx:Label id="lblCodigo" x="10" y="9" text="Código:"/>
+		<CONTROL:TextGridCod id="txtCodigo" x="58" y="9" height="24" width="75"/>
+		<mx:Label id="lblNomAcred" x="147" y="9" text="Nombre:"/>
+		<CONTROL:TextGridSim id="txtNomAcred" x="200" y="9" height="24" width="255"/>
+		<mx:Label id="lblCiclo" x="20" y="40" text="Ciclo:"/>
+		<mx:TextInput id="txtCiclo" x="59" y="39" width="45" maxChars="2" restrict="0-9" enter="ejecuta()"/>
 	</mx:Canvas>
-	<mx:Label id="lblCriterios" x="16.5" y="34" text="Criterios de Selección" width="124.25"/>
-	<mx:Button id="btnGenerar" x="65" y="146" label="Generar" click="ejecuta()"/>
-	<mx:Button id="btnLimpiar" x="144" y="146" label="Limpiar" width="71" height="24" click="limpiar()"/>
+	<mx:Label x="16.5" y="34" text="Criterios de Selección" width="124.25"/>
+	<mx:Button id="btnGenerar" x="176.5" y="145" label="Generar" click="ejecuta()"/>
+	<mx:Button id="btnLimpiar" x="255.5" y="145" label="Limpiar" click="limpiar()"/>
 </mx:Canvas>

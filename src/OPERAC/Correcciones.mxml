@@ -1,34 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="280" height="110" backgroundAlpha="1.0" 
 	backgroundColor="#FFFFFF" creationPolicy="all" creationComplete="initApp()" 
-	verticalScrollPolicy="off" horizontalScrollPolicy="off" xmlns:Data="Data.*">
+	verticalScrollPolicy="off" horizontalScrollPolicy="off" xmlns:Data="Data.*"
+	xmlns:CONTROL="CONTROL.*">
 	<mx:states>
 		<mx:State name="desautoriza">
-			<mx:SetProperty name="height" value="240"/>
+			<mx:SetProperty name="height" value="250"/>
 			<mx:AddChild position="lastChild">
-				<mx:Label x="16.25" y="106" text="Parámetros" width="124.25"/>
+				<mx:Label x="17.5" y="107" text="Parámetros" width="124.25"/>
 			</mx:AddChild>
 			<mx:AddChild position="lastChild">
-				<mx:Canvas x="16.25" y="125.5" width="247.54999" height="70.5" styleName="canvasMod" id="cnvPrestamo">
-					<mx:Label id="lblCiclo" x="142.5" y="10" text="Ciclo" width="81" height="20"/>
-					<mx:Label id="lblGrupo" x="29.5" y="10" text="Número de Grupo" width="114.3" height="20"/>
-					<mx:TextInput id="txtGrupo" x="29.5" y="28.5" maxChars="6" restrict="0-9" enter="ejecuta()"/>
-					<mx:TextInput id="txtCiclo" x="142.5" y="28.5" width="45" maxChars="2" restrict="0-9" enter="ejecuta()"/>
+				<mx:Canvas id="cnvControl" x="17.5" y="125.5" width="465" height="74.5" styleName="canvasMod" verticalScrollPolicy="off" 
+					clipContent="false">
+					<mx:Label id="lblCodigo" x="10" y="9" text="Código:"/>
+					<CONTROL:TextGridCod id="txtCodigo" x="58" y="9" height="24" width="75"/>
+					<mx:Label id="lblNomAcred" x="147" y="9" text="Nombre:"/>
+					<CONTROL:TextGridSim id="txtNomAcred" x="200" y="9" height="24" width="255"/>
+					<mx:Label id="lblCiclo" x="20" y="40" text="Ciclo:"/>
+					<mx:TextInput id="txtCiclo" x="59" y="39" width="45" maxChars="2" restrict="0-9"/>
 				</mx:Canvas>
 			</mx:AddChild>
 			<mx:AddChild position="lastChild">
-				<mx:Button x="65" y="204" label="Aceptar" click="ejecuta()" id="btnAceptar"/>
+				<mx:Button x="175" y="208" label="Aceptar" click="ejecuta()" id="btnAceptar"/>
 			</mx:AddChild>
 			<mx:AddChild position="last|																									1Child">
-				<mx:Button x="144" y="204" label="Limpiar" width="71" height="24" click="limpiar()" id="btnLimpiar"/>
+				<mx:Button x="254" y="208" label="Limpiar" width="71" height="24" click="limpiar()" id="btnLimpiar"/>
 			</mx:AddChild>
+			<mx:SetProperty name="width" value="500"/>
+			<mx:SetProperty target="{cnvTipoMov}" name="x" value="17.5"/>
+			<mx:SetProperty target="{label1}" name="x" value="17.5"/>
+			<mx:SetProperty target="{label1}" name="y" value="38"/>
 		</mx:State>
 		<mx:State name="desembolso" basedOn="desautoriza">
-			<mx:SetProperty name="height" value="290"/>
-			<mx:SetProperty target="{btnAceptar}" name="y" value="256"/>
-			<mx:SetProperty target="{btnLimpiar}" name="y" value="256"/>
+			<mx:SetProperty name="height" value="298"/>
+			<mx:SetProperty target="{btnAceptar}" name="y" value="258"/>
+			<mx:SetProperty target="{btnLimpiar}" name="y" value="258"/>
 			<mx:AddChild position="lastChild">
-				<mx:Canvas x="16.25" y="204" width="247.5" height="42" styleName="canvasMod" id="cnvFecha">
+				<mx:Canvas x="126.25" y="208" width="247.5" height="42" styleName="canvasMod" id="cnvFecha">
 					<mx:DateField id="dtfFecha" x="90.25" y="8" width="111"/>
 					<mx:Label x="44.25" y="10" text="Fecha:" id="lblFecha"/>
 				</mx:Canvas>
@@ -62,29 +70,40 @@
 			import mx.containers.TitleWindow;	
 			import mx.controls.Alert;
 			import mx.core.Application;
-			import mx.effects.easing.Elastic;		
+			import mx.effects.easing.Elastic;	
 			import mx.managers.PopUpManager;
 			import mx.rpc.events.ResultEvent;
 			import mx.rpc.events.FaultEvent;
 			import mx.rpc.soap.WebService;
 			import mx.utils.ObjectUtil;
 			
-			private var global:Globales;
-			private var permiso:Permisos;
-			public var wsMS:WebService;
 			public var titulo:String;
 			private var du:Utils;
+			private var global:Globales;
+			private var permiso:Permisos;
 			
 			private var tipoMovObj:ArrayCollection = new ArrayCollection();
 			
+			private var _xmlAcred:XML = new XML();
+			
+			private function asignarCodigo(event:Event):void{
+				txtCodigo.asignarInfo(txtNomAcred.obtenerCodigo(), txtNomAcred.obtenerNombre());
+			}
+			
+			private function asignarNombre(event:Event):void{
+				txtNomAcred.asignarInfo(txtCodigo.obtenerCodigo(), txtCodigo.obtenerNombre());
+			}
+			
 			//funcion que ejecuta el proceso de modificacion de prestamo
-			public function ejecuta():void{
+			private function ejecuta():void{
 				if(valida()){
-					initConexion();
+					var wsMS:WebService = new WebService;
+					
+					du.initWsMS(wsMS);
 					du.sCursor();
 					
 					var tipo:int = int(cboTipoMov.selectedItem.tipo);
-					var grupo:String = txtGrupo.text;
+					var acred:String = txtCodigo.obtenerCodigo();
 					var ciclo:String = txtCiclo.text;
 					var fecha:String;
 					
@@ -110,26 +129,27 @@
 						else
 							du.mostrarMensaje(res.substr(2, res.length),titulo,4,null,null,global.iAlert);		
 					});
-					wsMS.setAccionModPrn.send(tipo, grupo, ciclo, "G", fecha, global.obtenerUsuario());
+					wsMS.setAccionModPrn.send(tipo, acred, ciclo, "I", fecha, global.obtenerUsuario());
 				}
 			}
 			
-			public function formateaTipoMov():void{
-				var oItem:Object
+			private function formateaTipoMov():void{
 				var perfil:String = global.obtenerCadPerfil();
+				var oItem:Object;
+				var item:Array = new Array;
 				
 				oItem = new Object();
 				oItem.tipo = 0;
 				oItem.state = "";	
 				oItem.nombre = "--Seleccionar--";
-				tipoMovObj.addItem(oItem);
+				item.push(oItem);
 				
 				if(permiso.permisosDesautoriza(global.obtenerArrayPerfil())){
 					oItem = new Object();
 					oItem.tipo = 1;
 					oItem.id = "desautoriza";	
 					oItem.nombre = "Desautorización";
-					tipoMovObj.addItem(oItem);
+					item.push(oItem);
 				}
 				
 				if(permiso.permisosModFecDes(global.obtenerArrayPerfil())){
@@ -137,8 +157,9 @@
 					oItem.tipo = 2;
 					oItem.id = "desembolso";	
 					oItem.nombre = "Modificación Fecha";
-					tipoMovObj.addItem(oItem);
+					item.push(oItem);
 				}
+				tipoMovObj = new ArrayCollection(item);
 			}			
 						
 			public function initApp():void{
@@ -149,35 +170,86 @@
 				lblTitulo.text = titulo.toUpperCase();
 				formateaTipoMov();
 				cboTipoMov.dataProvider = tipoMovObj;
+				limpiar();
 			}		
 			
-			public function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlServ.toString();
-				wsMS.loadWSDL();
-			}	
-		
-			public function limpiar():void{
-				txtGrupo.text = "";
-				txtCiclo.text = "";
-				txtGrupo.setFocus();
-				if(currentState == "desembolso")
+			private function limpiar():void{
+				if(currentState == "desembolso"){
 					dtfFecha.selectedDate = null;
+				}
 				cboTipoMov.selectedIndex = 0;
-				modificaEstado(); 
+				modificarEstado(); 
 			}
 			
-			public function modificaEstado():void{
-				this.currentState = cboTipoMov.selectedItem.id;
+			private function modificarEstado():void{
+				var wsCat:WebService = new WebService;
+				var params:Array = new Array;
+				
+				currentState = cboTipoMov.selectedItem.id;
+				
+				if (currentState != null){
+					txtCodigo.asignarAncho(70);
+					txtCodigo.asignarLongitud(6);
+					txtNomAcred.asignarAncho(250);
+					
+					du.initWsCat(wsCat);
+					du.sCursor();
+					
+					du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
+						_xmlAcred = new XML(evt.result.toString());
+						
+						du.rCursor();
+						du.closeWs(wsCat);
+						
+						if(_xmlAcred.elements().length() > 0){
+							txtCodigo.init(_xmlAcred, 125, 70);
+							txtCodigo.addEventListener("seleccionar",asignarNombre);
+							txtCodigo.addEventListener("ingresar",ordenarTabs);
+							txtCodigo.addEventListener("verificar",asignarNombre);
+							txtNomAcred.init(_xmlAcred, 125, 250);
+							txtNomAcred.addEventListener("seleccionar",asignarCodigo);
+							txtNomAcred.addEventListener("ingresar",ordenarTabs);
+							txtNomAcred.addEventListener("verificar",asignarCodigo);
+							
+							txtCodigo.limpiar();
+							txtNomAcred.limpiar();
+							txtCiclo.text = "";
+							cnvControl.setChildIndex(txtCiclo, 0);
+							if(this.currentState == "desembolso")
+								this.setChildIndex(cnvFecha, 0);
+							txtCodigo.asignarFoco();
+						}
+						else
+							du.mostrarMensaje("Error al cargar datos.",titulo,4,null,null,global.iAlert);	
+					});
+					params[0] = global.obtenerUsuario();
+					wsCat.getListado.send(14, params);
+				}
+			}
+			
+			private function ordenarTabs(event:Event):void{
+				var ind:int;
+				
+				txtCodigo.tabIndex = 0;
+				txtNomAcred.tabIndex = 1;
+				txtCiclo.tabIndex = 2;
+				ind = 3;
+				if(currentState == "desembolso"){
+					dtfFecha.tabIndex = ind;
+					ind += 1;
+				}
+				btnAceptar.tabIndex = ind;
+				ind += 1;
+				btnLimpiar.tabIndex = ind;
 			}
 				
-			public function valida():Boolean{
-				if(txtGrupo.text == ""){
-					du.mostrarMensaje("Capture el número de grupo.",titulo,4,null,null,global.iAlert);
+			private function valida():Boolean{
+				if(txtCodigo.obtenerCodigo() == ""){
+					du.mostrarMensaje("Capture el código del acreditado.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				if(txtCiclo.text == ""){
-					du.mostrarMensaje("Capture el ciclo del préstamo.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("Capture el ciclo del crédito.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				if(this.currentState == "desembolso" && dtfFecha.selectedDate == null){
@@ -189,9 +261,9 @@
 		]]>
 	</mx:Script>
 	<mx:Label id="lblTitulo" x="16.5" y="10" width="247" fontSize="12" fontWeight="bold" fontStyle="italic"/>
-	<mx:Canvas x="16.5" y="57" width="247.5" height="41" id="cnvTipoMov" styleName="canvasMod">
-		<mx:ComboBox id="cboTipoMov" x="10" y="7" width="227.5" labelField="nombre" change="modificaEstado()">	
+	<mx:Canvas id="cnvTipoMov" x="16.5" y="57" width="247.5" height="41" styleName="canvasMod">
+		<mx:ComboBox id="cboTipoMov" x="10" y="7" width="227.5" labelField="nombre" change="modificarEstado()">	
 		</mx:ComboBox>
 	</mx:Canvas>
-	<mx:Label x="16.5" y="39" text="Tipo de Movimiento" width="124.25"/>
+	<mx:Label x="16.5" y="39" text="Tipo de Movimiento" width="124.25" id="label1"/>
 </mx:Canvas>

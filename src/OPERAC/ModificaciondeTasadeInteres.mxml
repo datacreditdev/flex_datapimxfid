@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="390" height="234" backgroundAlpha="1.0" 
+<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="500" height="240" backgroundAlpha="1.0" 
 	backgroundColor="#FFFFFF" creationPolicy="all" creationComplete="initApp()" 
-	verticalScrollPolicy="off" horizontalScrollPolicy="off" xmlns:Data="Data.*">
+	verticalScrollPolicy="off" horizontalScrollPolicy="off" xmlns:Data="Data.*"
+	xmlns:CONTROL="CONTROL.*">
 	
 	<mx:Script>
 		<![CDATA[
@@ -17,77 +18,31 @@
 			import mx.rpc.soap.WebService;
 			import mx.utils.ObjectUtil;
 			
-			public var wsMS:WebService;
 			public var titulo:String;
 			private var du:Utils;
 			private var global:Globales;
 			
-			public var _xmlTasa:XML = new XML();
-			public var _xmlTdp:XML = new XML();
+			private var _xmlAcred:XML = new XML();
 			
-			private var tasaObj:ArrayCollection = new ArrayCollection();
-			private var tipoProd:ArrayCollection = new ArrayCollection();
-
-			private function cargaTasaInteres():void{
-				var wsCat:WebService = new WebService;
-				var params:Array = new Array;
-				
-				du.initWsCat(wsCat);
-				du.sCursor();
-				
-				du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
-					_xmlTasa = new XML(evt.result.toString());
-						
-					du.rCursor();
-					du.closeWs(wsCat);	
-						
-					formateaTasa();	
-					cboTasa.dataProvider = tasaObj;	
-				});
-				if(cboTdp.selectedItem == null){
-					params[0] = '0';
-				} else {
-					params[0] = cboTdp.selectedItem.codigo;
-				}
-				
-				params[1] = global.obtenerUsuario(); 
-				//Obtiene Informacion de Tasas de Usuario
-				wsCat.getListado.send(63, params);
+			private function asignarCodigo(event:Event):void{
+				txtCodigo.asignarInfo(txtNomAcred.obtenerCodigo(), txtNomAcred.obtenerNombre());
 			}
 			
-			private function cargaTipoProducto():void{
-				var wsCat:WebService = new WebService;
-				var params:Array = new Array;
-				
-				du.initWsCat(wsCat);
-				du.sCursor();
-				
-				du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
-					_xmlTdp = new XML(evt.result.toString());
-						
-					du.rCursor();
-					du.closeWs(wsCat);						
-					formateaTipoProd();	
-					cboTdp.dataProvider = tipoProd;	
-					cargaTasaInteres();
-				});
-			    params[0] = "G";
-			    params[1] = global.obtenerUsuario();
-			    params[2] = "";
-			    wsCat.getCatalogoGral.send(11, params);
-			}
+			private function asignarNombre(event:Event):void{
+				txtNomAcred.asignarInfo(txtCodigo.obtenerCodigo(), txtCodigo.obtenerNombre());
+			} 
 			
 			//funcion que ejecuta el proceso de modificacion de tasa de interes
 			public function ejecuta():void{
-				if(valida()){
-					initConexion();
+				if(validar()){
+					var wsMS:WebService = new WebService;
+					
+					du.initWsMS(wsMS);
 					du.sCursor();
 					
-					var grupo:String = txtGrupo.text;
+					var codigo:String = txtCodigo.obtenerCodigo();
 					var ciclo:String = txtCiclo.text;
-					var tipoProd:String = cboTdp.selectedItem.codigo;
-					var prodCred:String = cboTasa.selectedItem.prodCred;
-					var tasa:Number = cboTasa.selectedItem.tasa;
+					var tasa:String = txtTasa.text;
 					
 					global.bloquear();
 						
@@ -106,111 +61,106 @@
 						else
 							du.mostrarMensaje(res.substr(2, res.length),titulo,4,null,null,global.iAlert);		
 					});
-					wsMS.setAccionModTasa.send(grupo, ciclo, "G", tipoProd, prodCred, tasa, global.obtenerUsuario());
+					wsMS.setAccionModTasaInt.send(codigo, ciclo, "I", tasa, global.obtenerUsuario());
 				}
 			}
-			
-			private function formateaTipoProd():void{
-				var cont:int = _xmlTdp.elements().length();
-				var oItem:Object;
-				var item:Array = new Array();
-				
-				tipoProd.removeAll();
-				tipoProd.refresh();
-				
-				oItem = new Object();
-				oItem.codigo = "0";
-				oItem.nombre = "--Seleccionar--";				
-				item.push(oItem);
-				
-				for(var i:int = 0; i < cont; i++){
-					oItem = new Object();
-					oItem.codigo = _xmlTdp.Table[i].CODIGO;
-					oItem.nombre = _xmlTdp.Table[i].NOMBRE;
-					item.push(oItem);
-				}
-				tipoProd = new ArrayCollection(item);
-			}	
-			
-			private function formateaTasa():void{
-				var cont:int = _xmlTasa.elements().length();
-				var oItem:Object;
-				var item:Array = new Array();
-				
-				tasaObj.removeAll();
-				tasaObj.refresh();
-				oItem = new Object();
-				oItem.codigo = "0";
-				oItem.nombre = "--Seleccionar--";
-				oItem.tipoProd = "0";
-				oItem.prodCred = "0";
-				item.push(oItem);
-				
-				for(var i:int = 0; i < cont; i++){
-					oItem = new Object();
-					oItem.prodCred = _xmlTasa.Table[i].CDGPCR;
-					oItem.nombre = _xmlTasa.Table[i].NOMBRE;
-					oItem.tasa = _xmlTasa.Table[i].TASA;
-					item.push(oItem);
-				}
-				tasaObj = new ArrayCollection(item);
-			}			
 						
 			public function initApp():void{
-				global = new Globales();
+				var wsCat:WebService = new WebService;
+				var params:Array = new Array;
+				
 				du = new Utils();
+				global = new Globales();
 				titulo = "Modificación de Tasa de Interés";
 				lblTitulo.text = titulo.toUpperCase();
-				cargaTipoProducto();
-				limpiar();
+				txtCodigo.asignarAncho(70);
+				txtCodigo.asignarLongitud(6);
+				txtNomAcred.asignarAncho(250);
+		      	limpiar();
+		      	
+		      	du.initWsCat(wsCat);
+				du.sCursor();
+				
+				du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
+					_xmlAcred = new XML(evt.result.toString());
+					
+					du.rCursor();
+					du.closeWs(wsCat);
+					
+					if(_xmlAcred.elements().length() > 0){
+						txtCodigo.init(_xmlAcred, 125, 70);
+						txtCodigo.addEventListener("seleccionar",asignarNombre);
+						txtCodigo.addEventListener("ingresar",ordenarTabs);
+						txtCodigo.addEventListener("verificar",asignarNombre);
+						txtNomAcred.init(_xmlAcred, 125, 250);
+						txtNomAcred.addEventListener("seleccionar",asignarCodigo);
+						txtNomAcred.addEventListener("ingresar",ordenarTabs);
+						txtNomAcred.addEventListener("verificar",asignarCodigo);
+					}
+					else
+						du.mostrarMensaje("Error al cargar datos.",titulo,4,null,null,global.iAlert);	
+				});
+				params[0] = global.obtenerUsuario();
+				wsCat.getListado.send(14, params);
 			}		
-			
-			private function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlServ.toString();
-				wsMS.loadWSDL();
-			}	
 		
 			private function limpiar():void{
-				cboTdp.selectedIndex = 0; 			   	
-			   	cargaTasaInteres();
-				cboTasa.selectedIndex = 0; 
-				txtGrupo.text = "";
+				txtCodigo.limpiar();
+				txtNomAcred.limpiar();
 				txtCiclo.text = "";
-				txtGrupo.setFocus();
+				cnvControl.setChildIndex(txtCiclo, 0);
+				this.setChildIndex(cnvTasa, 0);
+				txtCodigo.asignarFoco();
+				txtTasa.text = "";
+			}
+			
+			private function ordenarTabs(event:Event):void{
+				txtCodigo.tabIndex = 0;
+				txtNomAcred.tabIndex = 1;
+				txtCiclo.tabIndex = 2;
+				txtTasa.tabIndex = 3;
+				btnAceptar.tabIndex = 4;
+				btnLimpiar.tabIndex = 5;
 			}
 				
-			private function valida():Boolean{
-				if(txtGrupo.text == ""){
-					du.mostrarMensaje("Capture el código de grupo.",titulo,4,null,null,global.iAlert);
+			private function validar():Boolean{
+				if(txtCodigo.obtenerCodigo() == ""){
+					du.mostrarMensaje("Capture el código de acreditado.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				if(txtCiclo.text == ""){
-					du.mostrarMensaje("Capture el ciclo del préstamo.",titulo,4,null,null,global.iAlert);
+					du.mostrarMensaje("Capture el ciclo del crédito.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
-				if(cboTasa.selectedIndex == 0){
-					du.mostrarMensaje("Debe seleccionar la nueva Tasa de Interés.",titulo,4,null,null,global.iAlert);
+				if(txtTasa.text == ""){
+					du.mostrarMensaje("Capture la nueva tasa de interés.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
 				return true;
 			}
+			
+			private function validarTasa(event:Event):void{
+				if(TextInput(event.currentTarget).text != "")
+					global.formatearTasa(event, 6);
+			}
+			
 		]]>
 	</mx:Script>
-	<mx:Label id="lblTitulo" x="16.5" y="10" width="247" fontSize="12" fontWeight="bold" fontStyle="italic"/>
-	<mx:Label x="71.25" y="39" text="Parámetros" width="100.25" id="lblParam"/>
-	<mx:Canvas x="71.25" y="58.5" width="247.54999" height="45.5" styleName="canvasMod" id="cnvPrestamo">
-		<mx:Label id="lblCiclo" x="145.6" y="11" text="Ciclo:" height="20" textAlign="right"/>
-		<mx:Label id="lblGrupo" x="12.85" y="11" text="Código:" height="20" textAlign="right"/>
-		<mx:TextInput id="txtGrupo" x="61.85" y="10" maxChars="6" restrict="0-9" enter="ejecuta()"/>
-		<mx:TextInput id="txtCiclo" x="184.6" y="10" width="45" maxChars="2" restrict="0-9" enter="ejecuta()"/>
+	<mx:Label id="lblTitulo" x="17.5" y="10" width="247" fontSize="12" fontWeight="bold" fontStyle="italic"/>
+	<mx:Label x="17.5" y="39" text="Parámetros" width="100.25" id="lblParam"/>
+	<mx:Canvas id="cnvControl" x="17.5" y="58" width="465" height="74.5" styleName="canvasMod" verticalScrollPolicy="off" 
+		clipContent="false">
+		<mx:Label id="lblCodigo" x="10" y="9" text="Código:"/>
+		<CONTROL:TextGridCod id="txtCodigo" x="58" y="9" height="24" width="75"/>
+		<mx:Label id="lblNomAcred" x="147" y="9" text="Nombre:"/>
+		<CONTROL:TextGridSim id="txtNomAcred" x="200" y="9" height="24" width="255"/>
+		<mx:Label id="lblCiclo" x="20" y="40" text="Ciclo:"/>
+		<mx:TextInput id="txtCiclo" x="59" y="39" width="45" maxChars="2" restrict="0-9"/>
 	</mx:Canvas>
-	<mx:Canvas x="19.55" y="112" width="350.9" height="77" styleName="canvasMod" id="cnvFecha">
-		<mx:Label x="9.85" y="13" text="Tipo de Producto:" id="lblTipoProd"/>
-		<mx:ComboBox id="cboTdp" x="106.85" y="10" width="232.05" labelField="nombre" change="cargaTasaInteres()"/>
-		<mx:Label x="15.85" y="44" text="Tasa de Interés:" id="lblTasa"/>
-		<mx:ComboBox id="cboTasa" x="106.85" y="41" width="232.05" labelField="nombre"/>
+	<mx:Canvas id="cnvTasa" x="126.2" y="140.5" width="247.55" height="50" styleName="canvasMod">
+		<mx:Label x="67.75" y="13" text="Tasa:" id="lblTasa"/>
+		<mx:TextInput id="txtTasa" x="107.75" y="12" maxChars="10" restrict="0-9;." focusOut="validarTasa(event)" width="70"/>
 	</mx:Canvas>
-	<mx:Button x="120" y="197" label="Aceptar" click="ejecuta()" id="btnAceptar"/>
-	<mx:Button x="199" y="197" label="Limpiar" width="71" height="24" click="limpiar()" id="btnLimpiar"/>
+	<mx:Button x="176.5" y="202.5" label="Aceptar" click="ejecuta()" id="btnAceptar"/>
+	<mx:Button x="255.5" y="202.5" label="Limpiar" click="limpiar()" id="btnLimpiar"/>
 </mx:Canvas>

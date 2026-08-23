@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" creationComplete="initApp()" width="100%" xmlns:forms="forms.*" 
 	xmlns:Data="Data.*" horizontalScrollPolicy="off" creationPolicy="all" xmlns:Administracion="Administracion.*" 
-	height="100%">
+	height="100%" xmlns:CONTROL="CONTROL.*">
 	
 	<!--Componente de Registro de Ajustes-->
 	<mx:Script>
@@ -23,10 +23,12 @@
 			import mx.rpc.events.ResultEvent;
 			import mx.rpc.Fault;
 			import mx.rpc.soap.WebService;
+			import mx.rpc.xml.SimpleXMLDecoder;
 			import mx.utils.ArrayUtil;  
 			          
 			public var _xmlInfo:XML = new XML();
 			public var _xmlJust:XML = new XML();
+			private var _xmlAcred:XML = new XML();
 			
 			private var titulo:String;
 			private var codigo:String;
@@ -42,13 +44,21 @@
 		
 			public var justObj:ArrayCollection = new ArrayCollection();
 
-			public function buscarInfo():void{
+			private function asignarCodigo(event:Event):void{
+				txtCodigo.asignarInfo(txtNomAcred.obtenerCodigo(), txtNomAcred.obtenerNombre());
+			}
+			
+			private function asignarNombre(event:Event):void{
+				txtNomAcred.asignarInfo(txtCodigo.obtenerCodigo(), txtCodigo.obtenerNombre());
+			}
+
+			private function buscarInfo():void{
 				var wsCat:WebService = new WebService;
 				var params:Array = new Array;
-				if (txtCodigo.text != "" && txtCiclo.text != ""){
-					codigo = txtCodigo.text;
+				
+				if (txtCodigo.obtenerCodigo() != "" && txtCiclo.text != ""){
+					codigo = txtCodigo.obtenerCodigo();
 					ciclo = txtCiclo.text;
-					btnBuscar.setFocus();
 					
 					du.initWsCat(wsCat);
 					du.sCursor();
@@ -71,6 +81,9 @@
 							lblSdoMora.text = global.formatearMoneda(saldoMora.toString());
 							lblSdoTotal.text = global.formatearMoneda(total.toString());
 							calculaNuevoSaldo();
+							txtCodigo.activar(false);
+							txtNomAcred.activar(false);
+							txtCiclo.editable = false;
 						}		
 						else
 							du.mostrarMensaje("No se ha encontrado información.\n\nVerifique los datos capturados.",titulo,4,null,null,global.iAlert);
@@ -167,33 +180,57 @@
 			public function initApp():void{
 				var wsCat:WebService = new WebService;
 				var params:Array = new Array;
-				global = new Globales();
+				
 				du = new Utils();
+				global = new Globales();
+				
 				titulo = "Registro de Ajustes";
 				tipoCred = "I";
 				lblTitulo.text = titulo.toUpperCase();
+				txtCodigo.asignarAncho(70);
+				txtCodigo.asignarLongitud(6);
+				txtNomAcred.asignarAncho(250);
 				limpiar();
 				
 				du.initWsCat(wsCat);
 				du.sCursor();
 				
 				du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
-					_xmlJust = new XML(evt.result);
+					_xmlAcred = new XML(evt.result.toString());
 					
-					du.rCursor();
-					du.closeWs(wsCat);
-					
-					if (_xmlJust.elements().length() > 0){
-						formateaJustifica();
-						cboJustifica.dataProvider = justObj;
+					if(_xmlAcred.elements().length() > 0){
+						txtCodigo.init(_xmlAcred, 125, 70);
+						txtCodigo.addEventListener("seleccionar",asignarNombre);
+						txtCodigo.addEventListener("ingresar",ordenarTabs);
+						txtCodigo.addEventListener("verificar",asignarNombre);
+						txtNomAcred.init(_xmlAcred, 125, 250);
+						txtNomAcred.addEventListener("seleccionar",asignarCodigo);
+						txtNomAcred.addEventListener("ingresar",ordenarTabs);
+						txtNomAcred.addEventListener("verificar",asignarCodigo);
+				
+						du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
+							_xmlJust = new XML(evt.result);
+							
+							du.rCursor();
+							du.closeWs(wsCat);
+							
+							if (_xmlJust.elements().length() > 0){
+								formateaJustifica();
+								cboJustifica.dataProvider = justObj;
+							}
+							else{
+								du.mostrarMensaje("Error en la carga de Datos",titulo,4,null,null,global.iAlert);
+							}
+						});
+						params[0] = "D";
+						//Obtiene Justificaciones de Ajuste
+						wsCat.getCatalogoGral.send(21, params);
 					}
-					else{
-						du.mostrarMensaje("Error en la carga de Datos",titulo,4,null,null,global.iAlert);
-					}
+					else
+						du.mostrarMensaje("Error al cargar datos.",titulo,4,null,null,global.iAlert);	
 				});
-				params[0] = "D";
-				//Obtiene Justificaciones de Ajuste
-				wsCat.getCatalogoGral.send(21, params);
+				params[0] = global.obtenerUsuario();
+				wsCat.getListado.send(14, params);
 			}
 			
 			private function limpiar():void{
@@ -201,8 +238,14 @@
 				dtfFecha.selectedDate = global.seleccionarDiaHabil(new Date(fec.fullYear,fec.month,fec.date));
 				saldoCap = 0;
 				saldoInt = 0;
-				txtCodigo.text = "";
+				txtCodigo.limpiar();
+				txtNomAcred.limpiar();
+				txtCiclo.editable = true;
 				txtCiclo.text = "";
+				cnvControl.setChildIndex(txtCiclo, 0);
+				cnvControl.setChildIndex(btnBuscar, 0);
+			 	cnvContenedor.setChildIndex(cnvDetalle, 0);
+				txtCodigo.asignarFoco();
 				lblSdoCapital.text = "";
 				lblSdoInteres.text = "";
 				lblSdoMora.text = "";
@@ -216,6 +259,21 @@
 				txtInteres.text = "";
 				txtMora.text = "";
 				txtObs.text = "";
+			}
+			
+			private function ordenarTabs(event:Event):void{
+				txtCodigo.tabIndex = 0;
+				txtNomAcred.tabIndex = 1;
+				txtCiclo.tabIndex = 2;
+				btnBuscar.tabIndex = 3;
+				dtfFecha.tabIndex = 4;
+				txtCapital.tabIndex = 5;
+				txtInteres.tabIndex = 6;
+				txtMora.tabIndex = 7;
+				cboJustifica.tabIndex = 8;
+				txtObs.tabIndex = 9;
+				btnAceptar.tabIndex = 10;
+				btnLimpiar.tabIndex = 11;
 			}
 			
 			public function valida():Boolean{
@@ -235,10 +293,22 @@
 				}
 				return true;
 			}
+			
 		]]>
 	</mx:Script>
-	<mx:Canvas backgroundAlpha="1.0" backgroundColor="#FFFFFF" width="490" height="500">
-		<mx:Canvas id="cnvDetalle" x="10" y="92" width="470" height="368" styleName="canvasMod" visible="true" enabled="true">
+	<mx:Canvas id="cnvContenedor" backgroundAlpha="1.0" backgroundColor="#FFFFFF" width="490" height="535">
+		<mx:Label id="lblTitulo" x="10" y="10" width="380.5" fontSize="12" fontWeight="bold" fontStyle="italic"/>
+		<mx:Canvas id="cnvControl" x="12.5" y="39" width="465" height="74.5" styleName="canvasMod" verticalScrollPolicy="off" 
+		clipContent="false">
+			<mx:Label id="lblCodigo" x="10" y="9" text="Código:"/>
+			<CONTROL:TextGridCod id="txtCodigo" x="58" y="9" height="24" width="75"/>
+			<mx:Label id="lblNomAcred" x="147" y="9" text="Nombre:"/>
+			<CONTROL:TextGridSim id="txtNomAcred" x="200" y="9" height="24" width="255"/>
+			<mx:Label id="lblCiclo" x="20" y="40" text="Ciclo:"/>
+			<mx:TextInput id="txtCiclo" x="59" y="39" width="45" maxChars="2" restrict="0-9" enter="buscarInfo()"/>
+			<mx:Button id="btnBuscar" x="410.8" y="38.5" icon="@Embed(source='assets/ico_lupa.png')" click="buscarInfo()" toolTip="Buscar"/>
+		</mx:Canvas>
+		<mx:Canvas id="cnvDetalle" x="10" y="121.5" width="470" height="368" styleName="canvasMod" visible="true" enabled="true">
 			<mx:Label id="lblFecha" x="75.8" y="91" text="Fecha:" width="50" textAlign="right"/>
 			<mx:Label id="lblCapital" x="85.8" y="120" text="Capital:" textAlign="right"/>
 			<mx:Label id="lblInteres" x="300.3" y="120" text="Interes:" textAlign="right"/>
@@ -258,26 +328,26 @@
 			<mx:Label id="lblENvoSdoTotal" x="252.3" y="332" text="Nuevo Saldo Total:" textAlign="right"/>
 			<mx:HRule x="10" y="291" width="448"/>
 			<mx:Label id="lblObs" x="43.8" y="212" text="Observaciones:" textAlign="right"/>
-			<mx:DateField id="dtfFecha" x="133.8" y="89" width="100"/>
-			<mx:TextInput id="txtCapital" x="133.8" y="119" width="100" maxChars="18" restrict="0-9;.;,;\-" focusOut="formatearMonto(event)"/>
-			<mx:TextInput id="txtInteres" x="349.3" y="119" width="100" maxChars="18" restrict="0-9;.;,;\-" focusOut="formatearMonto(event)"/>
-			<mx:ComboBox id="cboJustifica" labelField="descripcion" x="133.8" y="179" width="315.5"/>
-			<mx:TextArea id="txtObs" x="133.8" y="211" width="315.5" height="70" maxChars="256" restrict="A-Z;a-z;ñ;Ñ; ;"/>
 			<mx:Label id="lblSdoMora" x="138.8" y="45" width="90"/>
 			<mx:Label id="lblESdoMora" x="41.8" y="45" text="Saldo Moratorios:" textAlign="right"/>
 			<mx:Label id="lblMora" x="66.8" y="150" text="Moratorios:" textAlign="right"/>
-			<mx:TextInput id="txtMora" x="133.8" y="149" width="100" maxChars="18" restrict="0-9;.;\-" focusOut="formatearMonto(event)"/>
 			<mx:Label id="lblNvoSdoMora" x="139.2" y="330" width="90"/>
 			<mx:Label id="lblENvoSdoMora" x="8.2" y="330" text="Nuevo Saldo Moratorios:" textAlign="right"/>
-		</mx:Canvas>
-		<mx:Label id="lblTitulo" x="10" y="10" width="380.5" fontSize="12" fontWeight="bold" fontStyle="italic"/>
-		<mx:Canvas id="cnvEncabezado" x="28" y="39" width="434" height="45" styleName="canvasMod">
+			<mx:DateField id="dtfFecha" x="133.8" y="89" width="100"/>
+			<mx:TextInput id="txtCapital" x="133.8" y="119" width="100" maxChars="9" restrict="0-9;.;\-" focusOut="formatearMonto(event)"/>
+			<mx:TextInput id="txtInteres" x="349.3" y="119" width="100" maxChars="9" restrict="0-9;.;\-" focusOut="formatearMonto(event)"/>
+			<mx:TextInput id="txtMora" x="133.8" y="149" width="100" maxChars="9" restrict="0-9;.;\-" focusOut="formatearMonto(event)"/>
+			<mx:ComboBox id="cboJustifica" labelField="descripcion" x="133.8" y="179" width="315.5"/>
+			<mx:TextArea id="txtObs" x="133.8" y="211" width="315.5" height="70" maxChars="256" restrict="A-Z;a-z;ñ;Ñ; ;"/>
+		</mx:Canvas>	
+		<!--<mx:Canvas id="cnvEncabezado" x="28" y="39" width="434" height="45" styleName="canvasMod">
 			<mx:Label id="lblCodigo" x="51.7" y="12" text="Código:" width="50" textAlign="right"/>
 			<mx:Label id="lblCiclo" x="185.7" y="12" text="Ciclo:" width="45" textAlign="right"/>
+			<mx:Button id="btnBuscar" x="318.25" y="10" icon="@Embed(source='assets/ico_lupa.png')" click="buscarInfo()" toolTip="Buscar Grupo"/>
 			<mx:TextInput id="txtCodigo" x="109.7" y="10" width="68" enter="buscarInfo()" maxChars="6" restrict="0-9"/>
 			<mx:TextInput id="txtCiclo" x="238.7" y="10" width="50" enter="buscarInfo()" maxChars="2" restrict="0-9"/>
-			<mx:Button id="btnBuscar" x="318.25" y="10" icon="@Embed(source='assets/ico_lupa.png')" click="buscarInfo()" toolTip="Buscar Grupo" />
-		</mx:Canvas>
-		<mx:Button id="btnAceptar" x="400" y="468" icon="@Embed(source='assets/button_ok.png')" click="enviar()" enabled="true" toolTip="Aceptar" width="80"/>
+		</mx:Canvas>-->
+		<mx:Button id="btnAceptar" x="337" y="497.5" label="Aceptar" click="enviar()" enabled="true" toolTip="Aceptar"/>
+		<mx:Button id="btnLimpiar" x="412" y="497.5" label="Limpiar" click="limpiar()" enabled="true" toolTip="Limpiar"/>
 	</mx:Canvas>
 </mx:Canvas>
