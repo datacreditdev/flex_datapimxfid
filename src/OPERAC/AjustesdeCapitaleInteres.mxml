@@ -29,6 +29,7 @@
 			public var _xmlInfo:XML = new XML();
 			public var _xmlJust:XML = new XML();
 			private var _xmlAcred:XML = new XML();
+			private var _xmlCredRel:XML = new XML();
 			
 			private var titulo:String;
 			private var codigo:String;
@@ -43,6 +44,7 @@
 			private var vResult:ValidationResultEvent;
 		
 			public var justObj:ArrayCollection = new ArrayCollection();
+			public var credRelObj:ArrayCollection = new ArrayCollection();
 
 			private function asignarCodigo(event:Event):void{
 				txtCodigo.asignarInfo(txtNomAcred.obtenerCodigo(), txtNomAcred.obtenerNombre());
@@ -56,9 +58,9 @@
 				var wsCat:WebService = new WebService;
 				var params:Array = new Array;
 				
-				if (txtCodigo.obtenerCodigo() != "" && txtCiclo.text != ""){
+				if (txtCodigo.obtenerCodigo() != "" && cboCredRel.selectedIndex > 0){
 					codigo = txtCodigo.obtenerCodigo();
-					ciclo = txtCiclo.text;
+					ciclo = cboCredRel.selectedItem.ciclo;
 					
 					du.initWsCat(wsCat);
 					du.sCursor();
@@ -83,7 +85,7 @@
 							calculaNuevoSaldo();
 							txtCodigo.activar(false);
 							txtNomAcred.activar(false);
-							txtCiclo.editable = false;
+							cboCredRel.enabled = false;
 						}		
 						else
 							du.mostrarMensaje("No se ha encontrado información.\n\nVerifique los datos capturados.",titulo,4,null,null,global.iAlert);
@@ -110,6 +112,28 @@
 				lblNvoSdoInt.text = global.formatearMoneda(nvoInt.toString());
 				lblNvoSdoMora.text = global.formatearMoneda(nvoMora.toString());
 				lblNvoSdoTotal.text = global.formatearMoneda(nvoTotal.toString());
+			}
+			
+			private function consultarCredRel(event:Event):void{
+				var wsCat:WebService = new WebService;
+				var params:Array = new Array;
+				
+				du.initWsCat(wsCat);
+				du.sCursor();
+				
+				du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
+					_xmlCredRel = new XML(evt.result.toString());
+					
+					du.rCursor();
+					du.closeWs(wsCat);
+					
+					if(_xmlCredRel.elements().length() > 0){
+						formatearCredRel();
+						cboCredRel.dataProvider = credRelObj;
+					}				
+				});
+				params[0] = txtCodigo.obtenerCodigo();
+				wsCat.getListado.send(70, params);
 			}
 			
 			public function enviar():void{
@@ -150,6 +174,27 @@
 				}
 			}
 			
+			private function formatearCredRel():void{
+				var cont:int = _xmlCredRel.elements().length();
+				var oItem:Object;
+				var item:Array = new Array;
+				
+				credRelObj.removeAll();
+				
+				oItem = new Object();
+				oItem.ciclo = "0";	
+				oItem.descripcion = "--Seleccionar--";
+				item.push(oItem);
+				
+				for(var i:int = 0; i < cont; i++){
+					oItem = new Object();
+					oItem.ciclo = _xmlCredRel.Table[i].CICLO;
+					oItem.descripcion = _xmlCredRel.Table[i].DESCRIPCION;
+					item.push(oItem);
+				}
+				credRelObj = new ArrayCollection(item);
+			}
+			
 			private function formateaJustifica():void{
 				var cont:int = _xmlJust.elements().length();
 				var item:Array = new Array;
@@ -163,7 +208,7 @@
 				oItem.descripcion = "--Seleccionar--";
 				item.push(oItem);
 				
-				for (var i:int = 0; i < cont; i++){
+				for(var i:int = 0; i < cont; i++){
 					oItem = new Object();
 					oItem.id = _xmlJust.Table[i].CODIGO;
 					oItem.descripcion = _xmlJust.Table[i].DESCRIPCION;		
@@ -203,10 +248,12 @@
 						txtCodigo.addEventListener("seleccionar",asignarNombre);
 						txtCodigo.addEventListener("ingresar",ordenarTabs);
 						txtCodigo.addEventListener("verificar",asignarNombre);
+						txtCodigo.addEventListener("cargar",consultarCredRel);
 						txtNomAcred.init(_xmlAcred, 125, 250);
 						txtNomAcred.addEventListener("seleccionar",asignarCodigo);
 						txtNomAcred.addEventListener("ingresar",ordenarTabs);
 						txtNomAcred.addEventListener("verificar",asignarCodigo);
+						txtNomAcred.addEventListener("cargar",consultarCredRel);
 				
 						du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
 							_xmlJust = new XML(evt.result);
@@ -240,9 +287,9 @@
 				saldoInt = 0;
 				txtCodigo.limpiar();
 				txtNomAcred.limpiar();
-				txtCiclo.editable = true;
-				txtCiclo.text = "";
-				cnvControl.setChildIndex(txtCiclo, 0);
+				cboCredRel.enabled = true;
+				cboCredRel.dataProvider = null;
+				cnvControl.setChildIndex(cboCredRel, 0);
 				cnvControl.setChildIndex(btnBuscar, 0);
 			 	cnvContenedor.setChildIndex(cnvDetalle, 0);
 				txtCodigo.asignarFoco();
@@ -264,7 +311,7 @@
 			private function ordenarTabs(event:Event):void{
 				txtCodigo.tabIndex = 0;
 				txtNomAcred.tabIndex = 1;
-				txtCiclo.tabIndex = 2;
+				cboCredRel.tabIndex = 2;
 				btnBuscar.tabIndex = 3;
 				dtfFecha.tabIndex = 4;
 				txtCapital.tabIndex = 5;
@@ -305,7 +352,8 @@
 			<mx:Label id="lblNomAcred" x="147" y="9" text="Nombre:"/>
 			<CONTROL:TextGridSim id="txtNomAcred" x="200" y="9" height="24" width="255"/>
 			<mx:Label id="lblCiclo" x="20" y="40" text="Ciclo:"/>
-			<mx:TextInput id="txtCiclo" x="59" y="39" width="45" maxChars="2" restrict="0-9" enter="buscarInfo()"/>
+			<!--<mx:TextInput id="txtCiclo" x="59" y="39" width="45" maxChars="2" restrict="0-9" enter="buscarInfo()"/>-->
+			<mx:ComboBox id="cboCredRel" labelField="descripcion" x="59" y="39" width="314"/>
 			<mx:Button id="btnBuscar" x="410.8" y="38.5" icon="@Embed(source='assets/ico_lupa.png')" click="buscarInfo()" toolTip="Buscar"/>
 		</mx:Canvas>
 		<mx:Canvas id="cnvDetalle" x="10" y="121.5" width="470" height="368" styleName="canvasMod" visible="true" enabled="true">
@@ -340,13 +388,6 @@
 			<mx:ComboBox id="cboJustifica" labelField="descripcion" x="133.8" y="179" width="315.5"/>
 			<mx:TextArea id="txtObs" x="133.8" y="211" width="315.5" height="70" maxChars="256" restrict="A-Z;a-z;ñ;Ñ; ;"/>
 		</mx:Canvas>	
-		<!--<mx:Canvas id="cnvEncabezado" x="28" y="39" width="434" height="45" styleName="canvasMod">
-			<mx:Label id="lblCodigo" x="51.7" y="12" text="Código:" width="50" textAlign="right"/>
-			<mx:Label id="lblCiclo" x="185.7" y="12" text="Ciclo:" width="45" textAlign="right"/>
-			<mx:Button id="btnBuscar" x="318.25" y="10" icon="@Embed(source='assets/ico_lupa.png')" click="buscarInfo()" toolTip="Buscar Grupo"/>
-			<mx:TextInput id="txtCodigo" x="109.7" y="10" width="68" enter="buscarInfo()" maxChars="6" restrict="0-9"/>
-			<mx:TextInput id="txtCiclo" x="238.7" y="10" width="50" enter="buscarInfo()" maxChars="2" restrict="0-9"/>
-		</mx:Canvas>-->
 		<mx:Button id="btnAceptar" x="337" y="497.5" label="Aceptar" click="enviar()" enabled="true" toolTip="Aceptar"/>
 		<mx:Button id="btnLimpiar" x="412" y="497.5" label="Limpiar" click="limpiar()" enabled="true" toolTip="Limpiar"/>
 	</mx:Canvas>

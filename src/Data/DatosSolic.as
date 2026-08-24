@@ -12,6 +12,7 @@ package Data
 		/*Variables que hacen referencia al producto de la Solicitud*/
 		public var cdgTipoProd:String;
 		public var cdgProdCred:String;
+		public var credRel:String;
 		public var autorCrr:String;
 		public var secuencia:String;
 		public var guardaProd:Boolean;

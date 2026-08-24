@@ -26,8 +26,8 @@
 			
 			private var pagos:ArrayCollection;
 
-			private var global:Globales;
 			private var du:Utils;
+			private var global:Globales;
 			private var titulo:String;
 			private var tipo:int;
 			private var codigo:String;

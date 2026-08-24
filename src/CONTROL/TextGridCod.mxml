@@ -13,6 +13,7 @@
 		[Event(name="seleccionar", type="seleccionar")]
 		[Event(name="verificar", type="verificar")]
 		[Event(name="ingresar", type="ingresar")]
+		[Event(name="cargar", type="cargar")]
 	</mx:Metadata>
 	
 	<mx:Script>
@@ -53,9 +54,9 @@
 			txtDato.setFocus();
 		}	
 			
-		private function asignaIndice():void{
+		/*private function asignaIndice():void{
 			txtDato.setFocus();
-		}
+		}*/
 		
 		public function asignarInfo(codigo:String, nombre:String):void{
 			this.codigo = codigo;
@@ -202,18 +203,19 @@
 					txtDato.text = infoObj[indice].codigo;
 					codigo = infoObj[indice].codigo;
 					nombre = infoObj[indice].nombre;
-					dispatchEvent(new Event("seleccionar"));
+					dispatchEvent(new Event("seleccionar"));	
 				}
 				else{			
 					txtDato.text = infoObj[indice].codigo;
 				}
+				dispatchEvent(new Event("cargar"));
 				txtDato.selectionEndIndex = txtDato.text.length;
 				dgInfo.visible = false;
 			}
-			asignaIndice();
+			//asignaIndice();
 		}
 		
-		private function verificaInfo(event:FocusEvent):void{
+		private function verificarInfo(event:FocusEvent):void{
 			if (event.relatedObject is DataGrid) {
         		return;
     		}
@@ -228,5 +230,5 @@
 		]]>
 	</mx:Script>
 	<mx:TextInput id="txtDato" width="170" x="1" y="1" change="buscaInfo()" enter="selecRegistro()" 
-	focusIn="ingresar()" focusOut="verificaInfo(event)" restrict="0-9" keyDown="presRegistro(event)"/>
+	focusIn="ingresar()" focusOut="verificarInfo(event)" restrict="0-9" keyDown="presRegistro(event)"/>
 </mx:Canvas>

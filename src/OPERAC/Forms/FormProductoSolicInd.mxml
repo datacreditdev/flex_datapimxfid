@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="540" height="130" creationPolicy="all">
+<mx:Canvas xmlns:mx="http://www.adobe.com/2006/mxml" width="540" height="170" creationPolicy="all">
 	<mx:states>
 		<mx:State name="revolvente">
 			<mx:SetProperty name="height" value="190"/>
@@ -10,10 +10,6 @@
 					</mx:FormItem>
 				</mx:Canvas>
 			</mx:AddChild>
-			<mx:SetProperty target="{tipoProd}" name="x" value="43"/>
-			<mx:SetProperty target="{prodCred}" name="x" value="29"/>
-			<mx:SetProperty target="{prodCred}" name="y" value="62"/>
-			<mx:SetProperty target="{tipoProd}" name="y" value="18"/>
 			<mx:SetProperty target="{cnvProdSolic}" name="y" value="6"/>
 		</mx:State>
 	</mx:states>
@@ -124,6 +120,7 @@
 				if(invalidArray.length == 0){		
 					formData.cdgTipoProd = cboTipoProd.selectedItem.id;
 					formData.cdgProdCred = cboProdCred.selectedItem.id;
+					formData.credRel = txtCredRel.text;
 					if(currentState == "revolvente")
 						formData.autorCrr = cboCredRev.selectedItem.id;
 					else
@@ -155,7 +152,7 @@
 				oItem.aut = "--Seleccionar--";
 				item.push(oItem);
 				
-				for (var i:int = 0; i < cont; i++){
+				for(var i:int = 0; i < cont; i++){
 					oItem = new Object();
 					oItem.id = _xmlCR.Table[i].AUTORIZADO;	
 					oItem.aut = _xmlCR.Table[i].AUTORIZADO;
@@ -174,7 +171,7 @@
 				oItem.nombre = "--Seleccionar--";
 				item.push(oItem);
 				
-				for (var i:int = 0; i < cont; i++){
+				for(var i:int = 0; i < cont; i++){
 					oItem = new Object();
 					oItem.id = _xmlTipoProd.Table[i].CODIGO;	
 					oItem.nombre = _xmlTipoProd.Table[i].NOMBRE;
@@ -197,7 +194,7 @@
 				oItem.fecVal = DateField.dateToString(global.obtenerFechaSistema(),"DD/MM/YYYY");
 				item.push(oItem);
 				
-				for (var i:int = 0; i < cont; i++){		
+				for(var i:int = 0; i < cont; i++){		
 					oItem = new Object();
 					oItem.id = _xmlProdCred.Table[i].CODIGO;
 					oItem.nombre = _xmlProdCred.Table[i].NOMBRE;
@@ -238,6 +235,7 @@
 					if(info != null){	
 						datos.cdgTipoProd = info.cdgTipoProd;
 						datos.cdgProdCred = info.cdgProdCred;
+						datos.credRel = info.credRel;
 						
 						for(var j:int = 0; j < tipoProdObj.length; j++){
 							if(tipoProdObj[j].id.toString() == info.cdgTipoProd){
@@ -312,12 +310,15 @@
 			}
 	]]>
 	</mx:Script>
-	<mx:Canvas id="cnvProdSolic" x="10" y="10" width="520" height="110" styleName="canvasMod">
+	<mx:Canvas id="cnvProdSolic" x="10" y="10" width="520" height="150" styleName="canvasMod">
 		<mx:FormItem label="Tipo de Producto:" id="tipoProd" x="48.5" y="19" width="410" visible="true">
 			<mx:ComboBox id="cboTipoProd" labelField="nombre" width="300" change="cargaProdCred()"/>
 		</mx:FormItem>
 		<mx:FormItem label="Producto de Crédito:" id="prodCred" x="34.5" y="63" width="460" visible="true">
 			<mx:ComboBox id="cboProdCred" labelField="nombre" width="340" change="actualizaProd()"/>
+		</mx:FormItem>
+		<mx:FormItem label="Crédito Relacionado:" id="credRel" x="34.5" y="107" width="460" visible="true">
+			<mx:TextInput id="txtCredRel" width="335"/>
 		</mx:FormItem>
 	</mx:Canvas>
 </mx:Canvas>

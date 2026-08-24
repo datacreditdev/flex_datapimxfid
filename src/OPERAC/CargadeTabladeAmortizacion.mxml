@@ -41,8 +41,11 @@
        
       	[Bindable]
         private var infoObj:ArrayCollection = new ArrayCollection();
+        public var credRelObj:ArrayCollection = new ArrayCollection();
+        
 		private var _xmlRes:XML = new XML();
 		private var _xmlAcred:XML = new XML();
+		private var _xmlCredRel:XML = new XML();
       	 
       	private function asignarCodigo(event:Event):void{
 			txtCodigo.asignarInfo(txtNomAcred.obtenerCodigo(), txtNomAcred.obtenerNombre());
@@ -74,10 +77,32 @@
 				du.sCursor();
 				global.bloquear();
 				wsMS.addEventListener(ResultEvent.RESULT, setCargaTablaAmort);
-			    wsMS.setCargaTablaAmort.send(txtCodigo.obtenerCodigo(), txtCiclo.text, arrNoPago, arrFecIni, arrFecFin, arrFecPago, 
+			    wsMS.setCargaTablaAmort.send(txtCodigo.obtenerCodigo(), cboCredRel.selectedItem.ciclo, arrNoPago, arrFecIni, arrFecFin, arrFecPago, 
 			    							 arrImporte, arrCapital, arrInteres, global.obtenerUsuario());
         	}
         }
+        
+        private function consultarCredRel(event:Event):void{
+			var wsCat:WebService = new WebService;
+			var params:Array = new Array;
+			
+			du.initWsCat(wsCat);
+			du.sCursor();
+			
+			du.ejecutaWsMethod(wsCat,function(evt:ResultEvent):void {											
+				_xmlCredRel = new XML(evt.result.toString());
+				
+				du.rCursor();
+				du.closeWs(wsCat);
+				
+				if(_xmlCredRel.elements().length() > 0){
+					formatearCredRel();
+					cboCredRel.dataProvider = credRelObj;
+				}				
+			});
+			params[0] = txtCodigo.obtenerCodigo();
+			wsCat.getListado.send(70, params);
+		}
         
 		public function exportar():void{
 			var dgE:ExcelExportXls = new ExcelExportXls();
@@ -206,6 +231,27 @@
         	btnCargar.enabled = true;
 		}
 		
+		private function formatearCredRel():void{
+			var cont:int = _xmlCredRel.elements().length();
+			var oItem:Object;
+			var item:Array = new Array;
+			
+			credRelObj.removeAll();
+			
+			oItem = new Object();
+			oItem.ciclo = "0";	
+			oItem.descripcion = "--Seleccionar--";
+			item.push(oItem);
+			
+			for(var i:int = 0; i < cont; i++){
+				oItem = new Object();
+				oItem.ciclo = _xmlCredRel.Table[i].CICLO;
+				oItem.descripcion = _xmlCredRel.Table[i].DESCRIPCION;
+				item.push(oItem);
+			}
+			credRelObj = new ArrayCollection(item);
+		}
+		
 		private function formatearMontoGrid(item:Object, column:DataGridColumn):String{
 			var result:String;
             result = global.formatearMoneda(item[column.dataField]);
@@ -240,10 +286,12 @@
 					txtCodigo.addEventListener("seleccionar",asignarNombre);
 					txtCodigo.addEventListener("ingresar",ordenarTabs);
 					txtCodigo.addEventListener("verificar",asignarNombre);
+					txtCodigo.addEventListener("cargar",consultarCredRel);
 					txtNomAcred.init(_xmlAcred, 125, 250);
 					txtNomAcred.addEventListener("seleccionar",asignarCodigo);
 					txtNomAcred.addEventListener("ingresar",ordenarTabs);
 					txtNomAcred.addEventListener("verificar",asignarCodigo);
+					txtNomAcred.addEventListener("cargar",consultarCredRel);
 				}
 				else
 					du.mostrarMensaje("Error al cargar datos.",titulo,4,null,null,global.iAlert);	
@@ -275,8 +323,8 @@
 		private function limpiar():void{
 			txtCodigo.limpiar();
 			txtNomAcred.limpiar();
-			txtCiclo.text = "";
-			cnvControl.setChildIndex(txtCiclo, 0);
+			cboCredRel.dataProvider = null;
+			cnvControl.setChildIndex(cboCredRel, 0);
 			this.setChildIndex(cnvGrid, 0);
 			txtCodigo.asignarFoco();
 			dgInfo.dataProvider = null;	
@@ -288,7 +336,7 @@
 		private function ordenarTabs(event:Event):void{
 			txtCodigo.tabIndex = 0;
 			txtNomAcred.tabIndex = 1;
-			txtCiclo.tabIndex = 2;
+			cboCredRel.tabIndex = 2;
 			dgInfo.tabIndex = 3;
 			txtArchivo.tabIndex = 4;
 			btnBuscar.tabIndex = 5;
@@ -321,8 +369,8 @@
 				du.mostrarMensaje("Debe consultar el dato de acreditado.",titulo,4,null,null,global.iAlert);
 				return false;
 			}
-			if(txtCiclo.text == ""){
-				du.mostrarMensaje("Debe capturar el ciclo del crédito.",titulo,4,null,null,global.iAlert);
+			if(cboCredRel.selectedIndex > 0){
+				du.mostrarMensaje("Debe seleccionar el ciclo del crédito.",titulo,4,null,null,global.iAlert);
 				return false;
 			}
 			if(info.length == 0){
@@ -341,7 +389,8 @@
 		<mx:Label id="lblNomAcred" x="147" y="9" text="Nombre:"/>
 		<CONTROL:TextGridSim id="txtNomAcred" x="200" y="9" height="24" width="255"/>
 		<mx:Label id="lblCiclo" x="20" y="40" text="Ciclo:"/>
-		<mx:TextInput id="txtCiclo" x="59" y="39" width="45" maxChars="2" restrict="0-9"/>
+		<!--<mx:TextInput id="txtCiclo" x="59" y="39" width="45" maxChars="2" restrict="0-9"/>-->
+		<mx:ComboBox id="cboCredRel" labelField="descripcion" x="59" y="39" width="314"/>
 	</mx:Canvas>
   	<mx:Canvas id="cnvGrid" x="10" y="121.9" width="625" height="459.05" styleName="canvasMod" verticalScrollPolicy="off" horizontalScrollPolicy="off">
 		<mx:DataGrid id="dgInfo" x="11.5" y="10" width="600" height="341" horizontalScrollPolicy="auto">

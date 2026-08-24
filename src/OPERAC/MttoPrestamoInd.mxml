@@ -32,10 +32,9 @@
 			
 			[Bindable]
 			private var info:DatosSolic;
-			private var _xmlPrn:XML =  new XML();
-			private var _xmlAcred:XML =  new XML();
-			[Bindable]
-			private var _xmlControl:XML =  new XML();	
+			private var _xmlPrn:XML = new XML();
+			private var _xmlAcred:XML = new XML();
+			private var _xmlControl:XML = new XML();	
 			[Bindable]	
 			public var activaSituacion:Boolean = true; //variable que controla el estatus de los Checks de situacion
 			
@@ -448,7 +447,7 @@
 
 	<mx:TabNavigator id="tabNav" width="824" height="285" x="10" y="52" creationPolicy="all">
 		<mx:Canvas label="Producto" width="100%" height="100%">
-			<Forms:FormProductoSolicInd id="formProdSolic" x="140" y="39" width="540" height="130"/>
+			<Forms:FormProductoSolicInd id="formProdSolic" x="140" y="39" width="540" height="170"/>
 		</mx:Canvas>
 		<mx:Canvas id="datosGrals" label="Datos Generales" width="100%" height="100%">	
 			<Forms:FormDatosGralPrnInd id="formDatosGralPrn" height="195" width="800" x="10" y="10"/>
