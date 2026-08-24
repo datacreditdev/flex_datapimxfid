@@ -369,7 +369,7 @@
 				du.mostrarMensaje("Debe consultar el dato de acreditado.",titulo,4,null,null,global.iAlert);
 				return false;
 			}
-			if(cboCredRel.selectedIndex > 0){
+			if(cboCredRel.selectedIndex == 0){
 				du.mostrarMensaje("Debe seleccionar el ciclo del crédito.",titulo,4,null,null,global.iAlert);
 				return false;
 			}

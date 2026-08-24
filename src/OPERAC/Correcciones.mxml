@@ -296,7 +296,7 @@
 					du.mostrarMensaje("Capture el código del acreditado.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
-				if(cboCredRel.selectedIndex > 0){
+				if(cboCredRel.selectedIndex == 0){
 					du.mostrarMensaje("Seleccione el ciclo del crédito.",titulo,4,null,null,global.iAlert);
 					return false;
 				}
