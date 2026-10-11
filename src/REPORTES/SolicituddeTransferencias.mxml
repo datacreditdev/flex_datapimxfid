@@ -22,8 +22,6 @@
 			
 			private var _xmlRep:XML = new XML();
 			
-			public var wsRep:WebService;
-			public var wsMS:WebService;
 			public var fecha:String;
 			public var titulo:String;
 			private var du:Utils;
@@ -42,9 +40,11 @@
 			
 			private function generar():void{
 				if(valida()){
-					global.bloquear();
+					var wsMS:WebService = new WebService;
+					var wsRep:WebService = new WebService;
 					
-					initConexion();
+					global.bloquear();
+					du.initWsMS(wsMS);
 					du.sCursor();
 						
 					du.ejecutaWsMethod(wsMS,function(event:ResultEvent):void {											
@@ -56,7 +56,7 @@
 						if(res.substr(0,1) == "1"){
 							var secuencia:String = res.substr(2,4);
 							
-							initConexionRep();
+							du.initWsRep(wsRep);
 							du.sCursor();
 							
 							du.ejecutaWsMethod(wsRep,function(evt:ResultEvent):void {											
@@ -93,23 +93,11 @@
 			}			
 						
 			public function initApp():void{
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				titulo = "Reporte Solicitud de Transferencias";
 				lblTitulo.text = titulo.toUpperCase();
 				limpiar();
-			}		
-			
-			public function initConexion():void{				
-				wsMS = new WebService();			
-				wsMS.wsdl = Application.application.wsStr.wsdlServ.toString();
-				wsMS.loadWSDL();
-			}	
-			
-			public function initConexionRep():void{				
-				wsRep = new WebService();			
-				wsRep.wsdl = Application.application.wsStr.wsdlRep.toString();
-				wsRep.loadWSDL();
 			}	
 		
 			private function limpiar():void{

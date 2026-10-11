@@ -245,6 +245,8 @@
 							}
 						}
 						
+						txtCredRel.text = info.credRel;
+						
 						if(tipo == "R"){
 							datos.autorCrr = info.autorCrr;
 							currentState = "revolvente";

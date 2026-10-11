@@ -41,7 +41,9 @@
 			}
 		
 			public function generar():void{
-				initConexion();
+				var wsRep:WebService = new WebService;
+				
+				du.initWsRep(wsRep);
 				du.sCursor();
 				global.bloquear();
 						
@@ -80,19 +82,13 @@
 			}			
 						
 			public function initApp():void{
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				titulo = "Reporte de Prefondeo";
 				lblTitulo.text = titulo.toUpperCase();
 				limpiar();
 			}		
 			
-			public function initConexion():void{				
-				wsRep = new WebService();			
-				wsRep.wsdl = Application.application.wsStr.wsdlRep.toString();
-				wsRep.loadWSDL();
-			}	
-		
 			private function limpiar():void{
 				var fec:Date;
 				dgReporte.dataProvider = null;
@@ -125,6 +121,7 @@
 			<mx:DataGridColumn headerText="CODIGO" dataField="CDGCLNS" width="170"/>
 			<mx:DataGridColumn headerText="NOMBRE" dataField="NOMCLNS" width="150"/>
 			<mx:DataGridColumn headerText="CICLO" dataField="CICLO" width="50"/>
+			<mx:DataGridColumn headerText="CREDITO RELACIONADO" dataField="CREDREL" width="150"/>
 			<mx:DataGridColumn headerText="INICIO" dataField="INICIO" width="80"/>
 			<mx:DataGridColumn headerText="TIPO" dataField="CLNS" width="80"/>
 			<mx:DataGridColumn headerText="CUENTA" dataField="CDGCB" width="60"/>

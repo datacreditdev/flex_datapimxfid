@@ -336,6 +336,7 @@
 				//Datos de producto de la solicitud
 				info.cdgTipoProd = _xmlPrn.Table[0].CDGTPC;
 				info.cdgProdCred = _xmlPrn.Table[0].CDGPCR;
+				info.credRel = _xmlPrn.Table[0].CREDREL;
 				info.autorCrr = _xmlPrn.Table[0].FAUTORCRR;
 				
 				//Datos generales de la solicitud

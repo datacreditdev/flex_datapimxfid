@@ -26,7 +26,6 @@
 		
 			private var _xmlRep:XML =  new XML();
 			
-			public var wsRep:WebService;
 			public var titulo:String;
 			public var fecha:String;
 			private var du:Utils;
@@ -45,9 +44,11 @@
 						
 			public function generar(event:Event):void{
 				if(comFiltroFecha.valida()){
+					var wsRep:WebService = new WebService;
+					
 					fecha = comFiltroFecha.dtfFecha.text;
 					
-					initConexion();
+					du.initWsRep(wsRep);
 					du.sCursor();
 							
 					du.ejecutaWsMethod(wsRep,function(evt:ResultEvent):void {											
@@ -77,20 +78,14 @@
 			}			
 						
 			public function initApp():void{
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				titulo = "Cierre de Día";
 				//comFiltroFecha.init("0", titulo.toUpperCase(), "01/01/2025", global.formatearFecha(global.obtenerFechaSistema()));
 				comFiltroFecha.init("0", titulo.toUpperCase(), "01/01/2025", "31/12/2099");
 				comFiltroFecha.addEventListener("enviar",generar);
 				comFiltroFecha.addEventListener("limpiar",limpiar);
 			}		
-			
-			public function initConexion():void{				
-				wsRep = new WebService();			
-				wsRep.wsdl = Application.application.wsStr.wsdlRep.toString();
-				wsRep.loadWSDL();
-			}	
 			
 			public function limpiar(event:Event):void{
 				dgReporte.dataProvider = null;
@@ -106,6 +101,7 @@
 			<mx:DataGridColumn headerText="CODIGO" dataField="CDGCLNS" width="100"/>
 			<mx:DataGridColumn headerText="NOMBRE" dataField="NOMBRE" width="180"/>
 			<mx:DataGridColumn headerText="CICLO" dataField="CICLO" width="60"/>
+			<mx:DataGridColumn headerText="CREDITO RELACIONADO" dataField="CREDREL" width="150"/>
 			<mx:DataGridColumn headerText="SALDO CAPITAL" dataField="SDO_CAPITAL" width="110" labelFunction="formatearMontoGrid"/>
 			<mx:DataGridColumn headerText="SALDO INTERES" dataField="SDO_INTERES" width="110" labelFunction="formatearMontoGrid"/>
 			<mx:DataGridColumn headerText="SALDO RECARGOS" dataField="SDO_RECARGOS" width="120" labelFunction="formatearMontoGrid"/>

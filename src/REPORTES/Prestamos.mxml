@@ -45,8 +45,8 @@
 			}	
 			
 			public function initApp():void{
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				titulo = "Reporte de Préstamos";
 				comFiltroRepPrestamos.init("-1", titulo, "");
 				comFiltroRepPrestamos.addEventListener("enviar",generar);	
@@ -90,6 +90,7 @@
 				<mx:DataGridColumn headerText="CODIGO" dataField="COD_GRUPO"/>
 				<mx:DataGridColumn headerText="NOMBRE" dataField="GRUPO"/>
 				<mx:DataGridColumn headerText="CICLO" dataField="CICLO"/>
+				<mx:DataGridColumn headerText="CREDITO RELACIONADO" dataField="CREDREL"/>
 				<mx:DataGridColumn headerText="INICIO" dataField="INICIO"/>
 				<mx:DataGridColumn headerText="DURACION" dataField="PLAZO"/>
 				<mx:DataGridColumn headerText="PERIODICIDAD" dataField="PERIODICIDAD"/>

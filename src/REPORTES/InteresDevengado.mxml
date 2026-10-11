@@ -88,9 +88,7 @@
 					
 						btnExportar.enabled = false;
 													
-						if(_xmlRep.elements().length() - 1 > 0)
-						{
-							var i:int;
+						if(_xmlRep.elements().length() - 1 > 0){
 							//se resta 1 debido a que el grid contiene un registro adicional
 							//que corresponde al total
 							var cont:int = _xmlRep.elements().length() - 1;
@@ -102,7 +100,7 @@
 								var devSinIva:Number = 0;
 								var ivaInt:Number = 0;
 								
-								for(i = 0; i < cont; i++){
+								for(var i:int = 0; i < cont; i++){
 									devPer += Number(_xmlRep.Table[i].DEV_DEL_MES.toString());
 									devSinIva += Number(_xmlRep.Table[i].DEV_MES_SIN_IVA.toString());
 									ivaInt += Number(_xmlRep.Table[i].IVA_INT_MES.toString()); 
@@ -115,7 +113,7 @@
 							else if(currentState == "liquidacion"){
 								var intDev:Number = 0;
 								
-								for(i = 0; i < cont; i++){
+								for(var i:int = 0; i < cont; i++){
 									intDev += Number(_xmlRep.Table[i].INT_NO_DEV_PAG_ANT);
 								}
 								dgRepLiq.dataProvider = _xmlRep.Table;
@@ -139,8 +137,8 @@
 			}			
 						
 			public function initApp():void{
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				titulo = "Reporte de Interes Devengado";
 				lblTitulo.text = titulo.toUpperCase();
 				limpiar();
@@ -209,6 +207,7 @@
 				<mx:DataGridColumn headerText="CODIGO" dataField="CODIGO" width="70"/>
 				<mx:DataGridColumn headerText="NOMBRE" dataField="NOMBRE" width="200"/>
 				<mx:DataGridColumn headerText="CICLO" dataField="CICLO" width="60"/>
+				<mx:DataGridColumn headerText="CREDITO RELACIONADO" dataField="CREDREL" width="150"/>
 				<mx:DataGridColumn headerText="ASESOR" dataField="ASESOR" width="200"/>
 				<mx:DataGridColumn headerText="INICIO" dataField="FINICIO" width="70"/>
 				<mx:DataGridColumn headerText="CANT ENTREGADA" dataField="CANTIDAD_ENTREGADA" width="130" labelFunction="formatearMontoGrid"/>

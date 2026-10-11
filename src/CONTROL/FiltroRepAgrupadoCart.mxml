@@ -194,7 +194,7 @@
 			}
 			
 			public function generar():void{
-				if (valida()){	
+				if(valida()){	
 					if (rep == "-1")
 						enviar();
 					else if(rep != "-1"){				

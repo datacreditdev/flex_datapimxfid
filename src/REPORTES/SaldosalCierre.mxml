@@ -22,12 +22,11 @@
 			import mx.utils.ObjectUtil;
 			import mx.validators.Validator;
 			
-			private var _xmlRep:XML =  new XML();
+			private var _xmlRep:XML = new XML();
 			
 			private var du:Utils;
 			private var global:Globales;
 			
-			public var wsRep:WebService;
 			public var titulo:String;
 			public var fecha:String;
 			
@@ -44,8 +43,10 @@
 						
 			public function generar(event:Event):void{
 				if(comFiltroFecha.valida()){
+					var wsRep:WebService = new WebService;
+					
 					fecha = comFiltroFecha.dtfFecha.text;
-					initConexion();
+					du.initWsRep(wsRep);
 					du.sCursor();
 							
 					du.ejecutaWsMethod(wsRep,function(evt:ResultEvent):void {											
@@ -75,20 +76,14 @@
 			}			
 						
 			public function initApp():void{
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				titulo = "Saldos al Cierre";
 				//comFiltroFecha.init("0", titulo.toUpperCase(), "01/08/2009", global.formatearFecha(global.obtenerFechaSistema()));
 				comFiltroFecha.init("0", titulo.toUpperCase(), "01/01/2025", "31/12/2099");
 				comFiltroFecha.addEventListener("enviar",generar);
 				comFiltroFecha.addEventListener("limpiar",limpiar);
 			}		
-			
-			public function initConexion():void{				
-				wsRep = new WebService();			
-				wsRep.wsdl = Application.application.wsStr.wsdlRep.toString();
-				wsRep.loadWSDL();
-			}	
 			
 			private function limpiar(event:Event):void{
 				dgReporte.dataProvider = null;
@@ -101,13 +96,12 @@
 	<Data:RowColorDataGrid id="dgReporte" sortableColumns="true" x="18.45" y="155" width="763.05" visible="true" height="176" horizontalScrollPolicy="on">
 		<Data:columns>
 			<mx:DataGridColumn headerText="REGION" dataField="REGION" width="120"/>
-			<mx:DataGridColumn headerText="SUCURSAL" dataField="COD_SUCURSAL"/>
 			<mx:DataGridColumn headerText="NOMBRE SUCURSAL" dataField="NOM_SUCURSAL" width="140"/>
-			<mx:DataGridColumn headerText="ASESOR" dataField="COD_ASESOR"/>
-			<mx:DataGridColumn headerText="NOMBRE ASESOR" dataField="NOM_ASESOR" width="200"/>
+			<mx:DataGridColumn headerText="ASESOR" dataField="NOM_ASESOR" width="200"/>
 			<mx:DataGridColumn headerText="CODIGO" dataField="COD_GPO"/>
 			<mx:DataGridColumn headerText="NOMBRE" dataField="NOM_GPO" width="200"/>
 			<mx:DataGridColumn headerText="CICLO" dataField="CICLO" width="50"/>
+			<mx:DataGridColumn headerText="CREDITO RELACIONADO" dataField="CREDREL" width="150"/>
 			<mx:DataGridColumn headerText="INICIO" dataField="FINICIO"/>
 			<mx:DataGridColumn headerText="FIN" dataField="FFIN"/>
 			<mx:DataGridColumn headerText="FECHA LIQUIDA" dataField="FLIQUIDA" width="110"/>

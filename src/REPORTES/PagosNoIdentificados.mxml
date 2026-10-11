@@ -21,11 +21,10 @@
 			
 			private var _xmlRep:XML =  new XML();
 			
-			public var wsRep:WebService;
-			public var du:Utils;
 			public var fecIni:String;
 			public var fecFin:String;
 			public var titulo:String;
+			private var du:Utils;
 			private var global:Globales;
 		
 			private function exportar():void{
@@ -41,10 +40,11 @@
 		
 			public function generar():void{
 				if(valida()){
+					var wsRep:WebService = new WebService;
 					var noIden:int = chkNoIden.selected == true ? 1: 0; 
 					var iden:int = chkIden.selected == true ? 1: 0;
 					
-					initConexion();
+					du.initWsRep(wsRep);
 					du.sCursor();
 							
 					du.ejecutaWsMethod(wsRep,function(evt:ResultEvent):void {											
@@ -77,19 +77,13 @@
 			}			
 						
 			public function initApp():void{
-				global = new Globales();
 				du = new Utils();
+				global = new Globales();
 				titulo = "Reporte de Pagos No Identificados";
 				lblTitulo.text = titulo.toUpperCase();
 				limpiar();
 			}		
 			
-			public function initConexion():void{				
-				wsRep = new WebService();			
-				wsRep.wsdl = Application.application.wsStr.wsdlRep.toString();
-				wsRep.loadWSDL();
-			}	
-		
 			private function limpiar():void{
 				var fec:Date;
 				dgReporte.dataProvider = null;
@@ -150,9 +144,10 @@
 				<mx:DataGridColumn headerText="CUENTA" dataField="CUENTA" width="80"/>
 				<mx:DataGridColumn headerText="DESCRIPCION" dataField="DESCRIPCION" width="200"/>
 				<mx:DataGridColumn headerText="SECUENCIA" dataField="SECUENCIA" width="80"/>
-				<mx:DataGridColumn headerText="GRUPO" dataField="CDGCLNS" width="50"/>
-				<mx:DataGridColumn headerText="NOMBRE GRUPO" dataField="NOMCLNS" width="150"/>
+				<mx:DataGridColumn headerText="CODIGO" dataField="CDGCLNS" width="50"/>
+				<mx:DataGridColumn headerText="ACREDITADO" dataField="NOMCLNS" width="150"/>
 				<mx:DataGridColumn headerText="CICLO" dataField="CICLO" width="50"/>
+				<mx:DataGridColumn headerText="CREDITO RELACIONADO" dataField="CREDREL" width="150"/>
 				<mx:DataGridColumn headerText="IDENTIFICO" dataField="CDGPE_IDEN" width="75"/>
 				<mx:DataGridColumn headerText="NOMBRE IDENTIFICO" dataField="NOMPE_IDEN" width="220"/>
 				<mx:DataGridColumn headerText="FEC IDENTIFICO" dataField="FECHAIDEN" width="100"/>

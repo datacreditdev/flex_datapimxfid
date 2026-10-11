@@ -5,7 +5,7 @@
 	
 	<wsdlCat>http://localhost/ws_catalogos_datapimxfid/service.asmx?wsdl</wsdlCat>
 	<wsdlPdf>http://localhost/RptGenerado_datapimx/default.aspx?</wsdlPdf>
-	<wsdlRep>http://localhost/ws_reportes_datapimx/service.asmx?wsdl</wsdlRep>
+	<wsdlRep>http://localhost/ws_reportes_datapimxfid/service.asmx?wsdl</wsdlRep>
 	<wsdlServ>http://localhost/ws_servicios_datapimxfid/Service.asmx?wsdl</wsdlServ>
 	<wsdlMail>http://localhost/ws_servicios_datapimx/ServiceMail.asmx?wsdl</wsdlMail>
 	<wsdlExpXls>http://datacredit.webredirect.org/ExpExcelJson/ExcelLib.aspx</wsdlExpXls>
